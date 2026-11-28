@@ -497,6 +497,7 @@ function viewAdmin(){
   else if (S.tab==='game') body = adminGame(r);
   else body = adminNight(r);
   return `<div class="wrap stack">
+    ${MOCK ? '<div class="card" style="background:#5a4a10;border-color:#f3d03e">Chế độ thử: phòng này chỉ có trên máy này, người chơi máy khác không vào được.</div>' : ''}
     <div class="row" style="justify-content:space-between">
       <div><div class="muted small">Mã PIN phòng · Room PIN</div><div class="disp" style="font-size:38px;letter-spacing:4px;color:var(--gold)">${esc(r.pin)}</div></div>
       <div style="text-align:right"><div class="disp" style="font-size:22px">${r.players.length} người</div><div class="status" id="netstatus"></div></div>
