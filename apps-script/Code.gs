@@ -148,6 +148,7 @@ var ACTIONS = {
       room.notes = {};
       room.flags = {};
       room.wolf = null;
+      room.day = null;
       room._syncPlayers = true;
       log_(room.pin, 'Chia bài ván ' + room.round + ' (' + n + ' người)');
     });
@@ -216,11 +217,51 @@ var ACTIONS = {
     });
   },
 
+  // ---- bỏ phiếu ban ngày ----
+  dayOpen: function (req) {
+    return adminWrite_(req, function (room) {
+      if (room.status !== 'playing') throw new Error('NOT_PLAYING');
+      if (req.open) {
+        cache_().remove('day_' + room.pin);
+        room.day = { open: true, night: room.night || 1, votes: {} };
+      } else {
+        var d = room.day || { night: room.night || 1 };
+        d.votes = dayVotes_(room);
+        d.open = false;
+        room.day = d;
+        var t = dayTally_(room);
+        log_(room.pin, 'Bỏ phiếu ngày ' + d.night + ': ' + (t.success ? 'treo ' + t.leaderName : 'không ai bị treo'));
+      }
+    });
+  },
+
+  dayVote: function (req) {
+    var pin = cleanPin_(req.pin);
+    return withLock_(function () {
+      var room = mustRoom_(pin, true);
+      var me = findByToken_(room, req.token);
+      if (!me) throw new Error('NOT_IN_ROOM');
+      if (room.status !== 'playing' || !room.day || !room.day.open) throw new Error('VOTE_CLOSED');
+      if (!me.alive) throw new Error('DEAD_NO_VOTE');
+      var target = req.target ? String(req.target) : '';
+      if (me.role === 'nguoi-yeu-hoa-binh' && target) throw new Error('PACIFIST');
+      if (me.role === 'thang-ngoc' && !target) throw new Error('IDIOT');
+      if (target) {
+        var tp = room.players.filter(function (p) { return p.id === target; })[0];
+        if (!tp || !tp.alive || tp.id === me.id) throw new Error('BAD_TARGET');
+      }
+      var votes = dayVotes_(room);
+      votes[me.id] = target || 'skip';
+      cache_().put('day_' + room.pin, JSON.stringify(votes), CACHE_SECONDS);
+      return { ok: true, me: playerView_(room, me) };
+    });
+  },
+
   newGame: function (req) {
     return adminWrite_(req, function (room) {
       room.status = 'lobby';
       room.players.forEach(function (p) { p.role = null; p.seat = null; p.alive = true; });
-      room.checks = {}; room.notes = {}; room.flags = {}; room.night = 1; room.wolf = null;
+      room.checks = {}; room.notes = {}; room.flags = {}; room.night = 1; room.wolf = null; room.day = null;
       room._syncPlayers = true;
     });
   },
@@ -251,6 +292,7 @@ function playerView_(room, me) {
     view.seat = me.seat;
     view.alive = me.alive;
     if (room.wolf && room.wolf.open && me.alive && isPack_(room, me)) view.wolf = wolfView_(room, me);
+    if (room.day && room.day.open) view.day = dayView_(room, me);
   }
   return view;
 }
@@ -293,9 +335,47 @@ function wolfView_(room, me) {
   };
 }
 
+function dayVotes_(room) {
+  if (room.day && !room.day.open) return room.day.votes || {};
+  var hit = cache_().get('day_' + room.pin);
+  return hit ? JSON.parse(hit) : {};
+}
+// quá bán số người còn sống; Thị Trưởng tính 2 phiếu
+function dayTally_(room) {
+  var alive = room.players.filter(function (p) { return p.alive; });
+  var votes = dayVotes_(room);
+  var counts = {}, voted = 0, skip = 0;
+  alive.forEach(function (p) {
+    var v = votes[p.id]; if (!v) return;
+    voted++;
+    var w = p.role === 'thi-truong' ? 2 : 1;
+    if (v === 'skip') skip += w; else counts[v] = (counts[v] || 0) + w;
+  });
+  var need = Math.floor(alive.length / 2) + 1;
+  var leader = '', top = 0;
+  Object.keys(counts).forEach(function (k) { if (counts[k] > top) { top = counts[k]; leader = k; } });
+  var lp = room.players.filter(function (p) { return p.id === leader; })[0];
+  return { alive: alive.length, voted: voted, need: need, counts: counts, skip: skip, leader: leader, leaderName: lp ? lp.name : '', top: top, success: !!leader && top >= need };
+}
+function dayView_(room, me) {
+  var votes = dayVotes_(room);
+  var t = dayTally_(room);
+  var nameOf = {}; room.players.forEach(function (p) { nameOf[p.id] = p.name; });
+  return {
+    open: true, night: room.day.night, need: t.need, alive: t.alive, voted: t.voted, skip: t.skip, success: t.success, leader: t.leader,
+    canVote: !!me.alive, mine: votes[me.id] || '',
+    lockSkip: me.role === 'thang-ngoc', lockNames: me.role === 'nguoi-yeu-hoa-binh',
+    targets: room.players.filter(function (p) { return p.alive; }).map(function (p) {
+      return { id: p.id, name: p.name, seat: p.seat, votes: t.counts[p.id] || 0,
+        by: room.players.filter(function (q) { return q.alive && votes[q.id] === p.id; }).map(function (q) { return q.name; }) };
+    }).sort(function (a, b) { return a.seat - b.seat; })
+  };
+}
+
 function adminView_(room) {
   var copy = JSON.parse(JSON.stringify(room));
   if (copy.wolf) { copy.wolf.votes = wolfVotes_(room); copy.wolf.tally = wolfTally_(room); }
+  if (copy.day) { copy.day.votes = dayVotes_(room); copy.day.tally = dayTally_(room); }
   delete copy._row;
   delete copy._syncPlayers;
   copy.players.forEach(function (p) { delete p.token; });
