@@ -1,0 +1,708 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1, user-scalable=no">
+<meta name="theme-color" content="#161412">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Ma Sói Saigonesee</title>
+<!--
+BRIEF – Ma Sói Saigonesee (app chia bài)
+Lời anh nói: "mỗi người chơi vào link, nhập tên của mình, quản trò sẽ có đường link riêng để biết đã có ai vào link,
+ở vị trí quản trò, bấm nút chia bài, link của người chơi sẽ nhận được chức năng của mình. Quản trò thì sẽ biết được
+ai - chức năng gì. Rồi còn có thể có check list, rồi có thể bấm ai đã bị loại" · "sheet với github, đã có repo masoi,
+ở phía quản trò, cần có nút tạo phòng, rồi phòng đó có một mã pin mới do quản trò đó set up, xong rồi người chơi tham gia"
+· "Tự tạo google sheet đi"
+Kỹ thuật: GitHub Pages (trang này) + Google Apps Script (apps-script/Code.gs) ghi vào Google Sheet.
+Thử không cần máy chủ: mở index.html?mock=1 (dữ liệu giả lưu trong trình duyệt, mở nhiều tab để giả nhiều người).
+Hook kiểm thử: window.app
+-->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#161412;--panel:#221f1b;--panel2:#2c2823;--line:#3a352e;--ink:#f7f2e8;--muted:#b5ab9c;--gold:#f3d03e;--wolf:#ff8a66;--solo:#d99a4e;--swap:#8ec5ff;--ok:#7fd49b}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:'Be Vietnam Pro',system-ui,sans-serif;font-size:16px;line-height:1.4}
+body{min-height:100dvh;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+h1,h2,h3,.disp{font-family:Fredoka,system-ui,sans-serif;font-weight:600;margin:0}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer;border:0;border-radius:12px;min-height:44px;padding:10px 16px;background:var(--panel2);color:var(--ink);font-weight:600}
+button:disabled{opacity:.4;cursor:default}
+.btn-gold{background:var(--gold);color:#111}
+.btn-ghost{background:transparent;border:1px solid var(--line)}
+.btn-danger{background:#5a2a20;color:#ffd6cc}
+input,textarea{width:100%;min-height:48px;border-radius:12px;border:1px solid var(--line);background:#0f0e0c;padding:10px 14px;font-size:17px}
+input:focus,textarea:focus{outline:2px solid var(--gold);outline-offset:1px}
+label{display:block;font-size:14px;color:var(--muted);margin:0 0 6px}
+.wrap{max-width:720px;margin:0 auto;padding:16px}
+.stack{display:flex;flex-direction:column;gap:12px}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px}
+.muted{color:var(--muted)}
+.small{font-size:14px}
+.en{color:var(--muted);font-size:.82em;font-weight:500}
+.err{color:#ffb3a0;font-size:15px;min-height:20px}
+.pill{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;font-size:13px;font-weight:700;color:#111}
+.logo{display:flex;align-items:center;gap:12px}
+.moon{width:52px;height:52px;border-radius:999px;background:var(--gold);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{background:var(--panel2);border-radius:999px;padding:6px 12px;font-size:15px;display:inline-flex;align-items:center;gap:6px}
+.chip button{min-height:28px;padding:0 8px;border-radius:999px;background:transparent;color:var(--muted)}
+.tabs{display:flex;gap:6px;overflow-x:auto;position:sticky;top:0;background:var(--bg);padding:10px 0;z-index:5}
+.tabs button{flex:1 0 auto;background:var(--panel);padding:10px 12px;font-size:15px}
+.tabs button.on{background:var(--gold);color:#111}
+.status{font-size:13px;color:var(--muted)}
+.dot{width:8px;height:8px;border-radius:999px;background:var(--ok);display:inline-block}
+.dot.bad{background:#ff6b5a}
+/* role picker */
+.grp-title{font-family:Fredoka,sans-serif;font-size:18px;margin:6px 0}
+.rp{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}
+.rp:last-child{border-bottom:0}
+.rp .nm{flex:1;min-width:0}
+.rp .nm b{display:block;font-size:15px}
+.rp .nm .muted{display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden;font-size:13px}
+.step{display:flex;align-items:center;gap:6px}
+.step button{width:44px;padding:0}
+.step span{width:28px;text-align:center;font-weight:700}
+.ico{width:36px;height:36px;border-radius:999px;background:#0f0e0c;display:flex;align-items:center;justify-content:center;flex-shrink:0;border:1.5px solid}
+.bar{position:sticky;bottom:0;background:linear-gradient(transparent,var(--bg) 30%);padding:18px 0 10px}
+/* game table */
+.pl{display:grid;grid-template-columns:42px 1fr auto;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.pl.dead{opacity:.55}
+.pl.dead .pname{text-decoration:line-through}
+.seat{width:42px;height:42px;border-radius:12px;background:var(--panel2);display:flex;align-items:center;justify-content:center;font-family:Fredoka,sans-serif;font-size:18px}
+.flags{grid-column:2 / 4;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.flag{display:inline-flex;align-items:center;gap:6px;font-size:14px;background:var(--panel2);border-radius:10px;padding:6px 10px;min-height:36px;cursor:pointer;user-select:none}
+.flag input{width:18px;height:18px;min-height:0;accent-color:var(--gold)}
+.flags input.note{flex:1 1 110px;min-height:38px;font-size:15px;padding:6px 10px}
+/* checklist */
+.ck{display:flex;gap:12px;align-items:flex-start;padding:12px 0;border-bottom:1px solid var(--line);cursor:pointer}
+.ck input{width:26px;height:26px;min-height:0;margin-top:2px;accent-color:var(--gold);flex-shrink:0}
+.ck.done .ckt{opacity:.5;text-decoration:line-through}
+.ck .who{font-size:14px;color:var(--muted);margin-top:2px}
+/* role card */
+.flipzone{perspective:1200px;width:min(300px,80vw);aspect-ratio:216/302;margin:8px auto;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.flip{position:relative;width:100%;height:100%;transition:transform .35s ease;transform-style:preserve-3d}
+.flip.show{transform:rotateY(180deg)}
+.face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:18px;overflow:hidden;background:var(--bg);border:1px solid var(--line)}
+.face.front{transform:rotateY(180deg)}
+.qr{background:#fff;border-radius:12px;padding:8px;width:156px;height:156px}
+.deadbanner{background:#5a2a20;color:#ffd6cc;border-radius:14px;padding:14px;text-align:center}
+.seatlist{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px}
+.seatlist div{background:var(--panel2);border-radius:10px;padding:8px 10px;font-size:15px}
+.seatlist .me{outline:2px solid var(--gold)}
+.seatlist .x{opacity:.5;text-decoration:line-through}
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--gold);color:#111;padding:10px 16px;border-radius:12px;font-weight:600;z-index:50;display:none}
+.sum{display:flex;gap:8px;flex-wrap:wrap}
+.sum .pill{font-size:14px}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="toast" class="toast" role="status"></div>
+<script>
+'use strict';
+/* =============== CẤU HÌNH =============== */
+const CONFIG = {
+  API_URL: '',               // dán link Web app của Apps Script vào đây (…/exec)
+  POLL_PLAYER_LOBBY: 5000,
+  POLL_PLAYER_GAME: 8000,
+  POLL_ADMIN: 3000,
+  SAVE_DEBOUNCE: 900
+};
+
+/* =============== VAI =============== */
+const C = { W:'#ff8a66', T:'#f3d03e', S:'#d99a4e', X:'#8ec5ff', G:'#b5ab9c' };
+const WOLF = 'M4 3l3 6 5-2 5 2 3-6-1 9-3 6-4 3-4-3-3-6z M9 13h.01 M15 13h.01';
+// key: [vi, en, team, icon, viAbility, enAbility]
+const ROLES = {
+  'soi': ['Sói','Werewolf','W', WOLF+' M10 17l2 1 2-1','Mỗi đêm cùng bầy Sói thức dậy, thống nhất chọn một người để cắn.','Each night, wake with the pack and agree on one victim.'],
+  'soi-con': ['Sói Con','Wolf Cub','W','M7 6l2 4 3-1 3 1 2-4-.5 6-2 4-2.5 2-2.5-2-2-4z M10.5 12h.01 M13.5 12h.01','Thức cùng bầy Sói. Nếu bạn chết, đêm sau bầy Sói được cắn 2 người.','Wakes with the wolves. If you die, wolves kill two the next night.'],
+  'soi-tuyet': ['Sói Tuyệt','Dire Wolf','W', WOLF+' M10 16l1 2 1-2 1 2 1-2','Thức cùng bầy Sói. Đêm đầu chọn một bạn đồng hành; người đó chết thì bạn chết theo.','Wolf. Night 1, pick a companion. If they die, you die too.'],
+  'soi-an-chay': ['Sói Ăn Chay','Fruit Brute','W','M12 7c-3-2-8-1-8 5s4 9 6 9c1 0 1.5-.5 2-.5s1 .5 2 .5c2 0 6-3 6-9s-5-7-8-5z M12 7c0-2 1-4 3-5','Thức cùng bầy Sói. Nếu bạn là con Sói cuối cùng còn sống, bạn không được cắn ai.','Wolf. If you are the last wolf alive, you cannot kill.'],
+  'phap-su-soi': ['Pháp Sư Sói','Sorceress','W','M12 2l6 15H6z M3 17h18 M12 9l.7 1.4 1.5.2-1.1 1 .3 1.5-1.4-.7-1.4.7.3-1.5-1.1-1 1.5-.2z','Phe Sói nhưng thức riêng. Mỗi đêm chỉ một người, Quản trò báo đó có phải Tiên Tri không.','Wolf team, wakes alone. Each night, check if a player is the Seer.'],
+  'ke-phan-boi': ['Kẻ Phản Bội','Minion','W','M3 8c3-2 6-2 9 0 3-2 6-2 9 0 0 6-3 10-9 10S3 14 3 8z M7 11h3 M14 11h3','Biết ai là Sói nhưng không thức cùng Sói. Tiên Tri soi thấy bạn là dân.','Knows the wolves but never wakes with them. The Seer sees a villager.'],
+  'soi-co-don': ['Sói Cô Đơn','Lone Wolf','S','M4 6l3 5 5-2 5 2 3-5-1 8-3 5-4 3-4-3-3-5z M18 1a3 3 0 1 0 4 4 2.5 2.5 0 0 1-4-4z','Thức và cắn cùng bầy Sói, nhưng chỉ thắng khi là người cuối cùng còn sống.','Kills with the wolves, but wins only as the last one alive.'],
+  'chan-doi': ['Chán Đời','Tanner','S','M7 15a4 4 0 1 1 1-7.9A5 5 0 0 1 18 8a3.5 3.5 0 0 1 0 7z M8 18l-1 3 M12 18l-1 3 M16 18l-1 3','Bạn chỉ thắng nếu bị dân làng treo cổ.','You win only if the village lynches you.'],
+  'du-con': ['Du Côn','Hoodlum','S','M7 8a4 4 0 1 0 0 8 4 4 0 1 0 0-8z M17 8a4 4 0 1 0 0 8 4 4 0 1 0 0-8z M7 11v2 M17 11v2 M11 12h2','Đêm đầu chọn 2 người. Thắng nếu cả hai chết mà bạn còn sống đến cuối ván.','Night 1, pick two players. Win if both die and you survive.'],
+  'truong-giao-phai': ['Trưởng Giáo Phái','Cult Leader','S','M12 3l9 16H3z M9 14h6 M12 9v2','Mỗi đêm chiêu mộ một người vào giáo phái. Thắng khi mọi người còn sống đều theo bạn.','Each night recruit one player. Win when all the living have joined.'],
+  'ke-bi-nguyen-rua': ['Kẻ Bị Nguyền Rủa','Cursed','X','M12 4a4 4 0 1 0 0 8 4 4 0 1 0 0-8z M5 21a7 7 0 0 1 14 0 M15 3l2-2 M9 3L7 1','Bạn là dân. Nếu bị Sói cắn, bạn không chết mà hóa Sói từ đêm sau.','A villager. If wolves bite you, you turn into a wolf instead of dying.'],
+  'nhan-ban': ['Nhân Bản','Doppelgänger','X','M3 3h12v12H3z M9 9h12v12H9z','Đêm đầu chọn một người. Khi người đó chết, bạn nhận luôn vai của họ.','Night 1, pick a player. When they die, you take their role.'],
+  'say-ruou': ['Say Rượu','Drunk','X','M10 2h4v4l2 3v12H8V9l2-3z M8 13h8','Hai ngày đầu bạn là Dân Thường. Đêm thứ 3, Quản trò đưa bạn vai thật.','A Villager for two days. On night 3, the narrator gives your real role.'],
+  'tien-tri': ['Tiên Tri','Seer','T','M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z M12 9a3 3 0 1 0 0 6 3 3 0 1 0 0-6z','Mỗi đêm chỉ một người, Quản trò cho biết người đó có phải Sói không.','Each night point at a player and learn if they are a wolf.'],
+  'tien-tri-tap-su': ['Tiên Tri Tập Sự','Apprentice Seer','T','M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z M12 10v4 M10 12h4','Khi Tiên Tri chết, bạn được gọi dậy và trở thành Tiên Tri mới.','When the Seer dies, you wake up as the new Seer.'],
+  'tien-tri-hao-quang': ['Tiên Tri Hào Quang','Aura Seer','T','M4 14s3-5 8-5 8 5 8 5-3 5-8 5-8-5-8-5z M12 12a2 2 0 1 0 0 4 2 2 0 1 0 0-4z M12 2v3 M5 4l2 2 M19 4l-2 2','Mỗi đêm chỉ một người, biết người đó có vai đặc biệt hay không.','Each night learn if a player has a special role.'],
+  'bao-ve': ['Bảo Vệ','Bodyguard','T','M12 2l8 3v6c0 5-3.5 9-8 11-4.5-2-8-6-8-11V5z M9 12l2 2 4-4','Mỗi đêm bảo vệ một người khỏi chết. Không bảo vệ cùng một người hai đêm liền.','Each night protect one player, never the same one twice in a row.'],
+  'than-tinh-yeu': ['Thần Tình Yêu','Cupid','T','M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.5-7 10-7 10z M3 21L21 3 M16 3h5v5','Đêm đầu ghép đôi hai người (được chọn mình). Một người chết, người kia chết theo.','Night 1, link two lovers (you may pick yourself). If one dies, so does the other.'],
+  'nguoi-benh': ['Người Bệnh','Diseased','T','M12 7a5 5 0 1 0 0 10 5 5 0 1 0 0-10z M12 2v5 M12 17v5 M2 12h5 M17 12h5','Nếu Sói cắn chết bạn, đêm sau bầy Sói phải nhịn, không được cắn ai.','If wolves kill you, they cannot kill the next night.'],
+  'con-ma': ['Con Ma','Ghost','T','M6 21V10a6 6 0 0 1 12 0v11l-2-2-2 2-2-2-2 2-2-2z M10 10h.01 M14 10h.01','Chết ngay đêm đầu. Mỗi đêm viết một gợi ý cho dân làng (không được ghi tên).','Dies on night 1. Each night write a clue for the village (no names).'],
+  'tho-san': ['Thợ Săn','Hunter','T','M12 3a9 9 0 1 0 0 18 9 9 0 1 0 0-18z M12 8a4 4 0 1 0 0 8 4 4 0 1 0 0-8z M12 1v5 M12 18v5 M1 12h5 M18 12h5','Khi bạn chết, lập tức bắn một người chết theo (hoặc bắn lên trời).','When you die, shoot one player (or the sky).'],
+  'thang-ngoc': ['Thằng Ngốc','Village Idiot','T','M12 2l4 9H8z M7 11h10 M12 11a5 5 0 1 0 0 10 5 5 0 1 0 0-10z M10 15h.01 M14 15h.01 M10 18h4','Mỗi lần bỏ phiếu, bạn luôn phải bỏ phiếu treo cổ.','You must always vote to lynch.'],
+  'nguoi-hoa-soi': ['Người Hóa Sói','Lycan','T','M10 3a3 3 0 1 0 0 6 3 3 0 1 0 0-6z M4 21v-3a6 6 0 0 1 9-5 M16 12l2 9 M19 12l2 9','Bạn là dân, nhưng Tiên Tri soi sẽ thấy bạn là Sói.','A villager, but the Seer sees you as a wolf.'],
+  'thieu-nu': ['Thiếu Nữ','Martyr','T','M12 21s-8-5-8-11a4 4 0 0 1 8-1 4 4 0 0 1 8 1c0 6-8 11-8 11z M12 9v7 M9 12h6','Sau khi bỏ phiếu, bạn có thể chết thay người sắp bị treo cổ.','After a vote, you may die in place of the lynched player.'],
+  'sinh-doi': ['Sinh Đôi','Mason','T','M8 4a3 3 0 1 0 0 6 3 3 0 1 0 0-6z M16 4a3 3 0 1 0 0 6 3 3 0 1 0 0-6z M2 21v-3a5 5 0 0 1 10 0v3 M12 21v-3a5 5 0 0 1 10 0v3','Đêm đầu thức dậy nhận mặt các Sinh Đôi khác. Hai bạn chắc chắn là dân.','Night 1, wake and meet the other Mason. You are both villagers.'],
+  'thi-truong': ['Thị Trưởng','Mayor','T','M7 4h10v11H7z M3 15h18v3H3z M7 11h10','Phiếu treo cổ của bạn được tính gấp đôi.','Your lynch vote counts twice.'],
+  'phu-thuy-gia': ['Phù Thủy Già','Old Hag','T','M20 3L9 14 M9 14l-6 2 2 4 4 2 2-6z','Mỗi đêm đuổi một người khỏi làng: hôm sau họ không được nói hay bỏ phiếu.','Each night banish a player: they sit out the next day.'],
+  'ong-gia': ['Ông Già','Old Man','T','M6 2h12 M6 22h12 M7 2c0 6 10 6 10 10S7 16 7 22 M17 2c0 6-10 6-10 10s10 4 10 10','Bạn chết vào đêm thứ (số Sói còn sống + 1).','You die on the night equal to the number of wolves + 1.'],
+  'tham-tu': ['Thám Tử','Investigator','T','M10 3a7 7 0 1 0 0 14 7 7 0 1 0 0-14z M15 15l6 6','Một lần trong ván, chỉ một người: biết trong người đó và hai người ngồi cạnh có Sói không.','Once per game, learn if a player or either neighbor is a wolf.'],
+  'nguoi-yeu-hoa-binh': ['Người Yêu Hòa Bình','Pacifist','T','M12 2a10 10 0 1 0 0 20 10 10 0 1 0 0-20z M12 2v20 M12 12l-7 7 M12 12l7 7','Bạn luôn phải bỏ phiếu tha cho người bị đưa ra xử.','You must always vote to spare the accused.'],
+  'thay-tu': ['Thầy Tu','Priest','T','M12 2v20 M6 8h12','Một lần trong ván, ban đêm bảo vệ một người khỏi bị giết.','Once per game, protect a player from being killed.'],
+  'nguoi-phu-phep': ['Người Phù Phép','Spellcaster','T','M4 20L15 9 M16 3v3 M20 7h-3 M19 4l-2 2 M13 7l4 4','Mỗi đêm chọn một người phải im lặng suốt ngày hôm sau.','Each night silence a player for the next day.'],
+  'nguoi-cung-coi': ['Người Cứng Cỏi','Tough Guy','T','M7 11V6a2 2 0 0 1 4 0v5 M11 9V5a2 2 0 0 1 4 0v6 M15 9a2 2 0 0 1 4 0v5a7 7 0 0 1-7 7 6 6 0 0 1-6-6v-3a2 2 0 0 1 3-1','Nếu bị Sói cắn, bạn chết vào đêm sau thay vì chết ngay.','If wolves bite you, you die the following night instead.'],
+  'ke-pha-roi': ['Kẻ Phá Rối','Troublemaker','T','M13 2L4 14h7l-1 8 9-12h-7z','Một lần trong ván, báo Quản trò ban đêm: hôm sau làng được treo cổ 2 người.','Once per game, make the next day hold two lynchings.'],
+  'phu-thuy': ['Phù Thủy','Witch','T','M9 2h6 M10 2v6l-5 9a3 3 0 0 0 2.6 4.5h8.8A3 3 0 0 0 19 17l-5-9V2 M7 15h10','Có 1 bình cứu và 1 bình độc, mỗi bình dùng một lần; dùng cả hai một đêm cũng được.','One heal and one poison per game, even both on the same night.'],
+  'hoang-tu': ['Hoàng Tử','Prince','T','M3 7l4 4 5-6 5 6 4-4-2 12H5z','Nếu bị treo cổ, lật bài và được tha. Chỉ được một lần.','If lynched, reveal your card and survive (once).'],
+  'chu-quan': ['Chủ Quán Cà Phê','Café Owner','T','M4 8h13v7a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5z M17 10h2a2 2 0 0 1 0 4h-2 M8 2v3 M12 2v3','Mỗi đêm mời một người ly cà phê sữa đá: họ thức trắng và mất chức năng đêm đó.','Each night serve one player iced coffee: they lose their power tonight.'],
+  'dan-thuong': ['Dân Thường','Villager','T','M3 11l9-8 9 8 M5 9v12h14V9 M10 21v-6h4v6','Không có chức năng ban đêm. Ban ngày tìm ra Sói và treo cổ chúng.','No night power. By day, find the wolves and lynch them.']
+};
+const TEAMS = { W:['Phe Sói','Wolf',C.W], S:['Phe riêng','Solo',C.S], X:['Đổi phe','Swap',C.X], T:['Phe Làng','Village',C.T] };
+// số lá tối đa trong bộ thẻ in (app vẫn cho chọn nhiều hơn)
+const DECK_MAX = { 'soi':6, 'sinh-doi':2, 'dan-thuong':10 };
+const WOLF_PACK = ['soi','soi-con','soi-tuyet','soi-an-chay','soi-co-don'];
+// cờ trạng thái riêng của từng vai (quản trò tick)
+const ROLE_FLAGS = {
+  'phu-thuy':['Đã dùng bình cứu','Đã dùng bình độc'],
+  'thay-tu':['Đã dùng quyền bảo vệ'],
+  'tham-tu':['Đã soi'],
+  'ke-pha-roi':['Đã dùng'],
+  'hoang-tu':['Đã được tha'],
+  'ke-bi-nguyen-rua':['Đã hóa Sói'],
+  'tien-tri-tap-su':['Đã thành Tiên Tri'],
+  'say-ruou':['Đã nhận vai thật']
+};
+const NOTE_HINT = { 'soi-tuyet':'Bạn đồng hành là…', 'nhan-ban':'Sao chép ai…', 'say-ruou':'Vai thật là…', 'du-con':'2 mục tiêu…', 'truong-giao-phai':'Đã chiêu mộ…' };
+// thứ tự gọi đêm
+const NIGHT = [
+  { first:true, roles:['nhan-ban'], vi:'Nhân Bản chọn người để sao chép', en:'Doppelgänger picks a player to copy' },
+  { first:true, roles:['than-tinh-yeu'], vi:'Thần Tình Yêu ghép đôi; cặp đôi mở mắt nhận nhau (tick ♥ ở tab Ván)', en:'Cupid links two lovers; lovers meet' },
+  { first:true, roles:['sinh-doi'], vi:'Sinh Đôi mở mắt nhận mặt nhau', en:'Masons meet' },
+  { first:true, roles:['du-con'], vi:'Du Côn chọn 2 người', en:'Hoodlum picks two players' },
+  { first:true, roles:WOLF_PACK, vi:'Bầy Sói mở mắt nhận mặt nhau', en:'Wolves meet each other' },
+  { first:true, roles:['soi-tuyet'], vi:'Sói Tuyệt chọn bạn đồng hành', en:'Dire Wolf picks a companion' },
+  { first:true, roles:['ke-phan-boi'], vi:'Kẻ Phản Bội mở mắt xem Sói (Sói giơ tay, nhắm mắt)', en:'Minion sees the wolves' },
+  { first:true, roles:['con-ma'], vi:'Con Ma chết ngay đêm này: bấm Loại ở tab Ván', en:'The Ghost dies tonight' },
+  { roles:['chu-quan'], vi:'Chủ Quán Cà Phê mời cà phê một người (người đó mất chức năng đêm nay)', en:'Café Owner serves coffee' },
+  { roles:['bao-ve'], vi:'Bảo Vệ chọn người bảo vệ', en:'Bodyguard protects a player' },
+  { roles:['thay-tu'], vi:'Thầy Tu (nếu chưa dùng) bảo vệ một người', en:'Priest may protect a player' },
+  { roles:WOLF_PACK, vi:'Bầy Sói chọn người cắn', en:'Wolves pick a victim' },
+  { roles:['ke-bi-nguyen-rua'], vi:'Kẻ Bị Nguyền Rủa: báo đã hóa Sói chưa', en:'Cursed: tell them if they turned' },
+  { roles:['phu-thuy'], vi:'Phù Thủy xem ai bị cắn, cứu và/hoặc giết', en:'Witch heals and/or poisons' },
+  { roles:['tien-tri','tien-tri-tap-su'], vi:'Tiên Tri soi một người (Tập Sự thay khi Tiên Tri chết)', en:'Seer checks a player' },
+  { roles:['tham-tu'], vi:'Thám Tử (một lần) soi một người và hai người ngồi cạnh', en:'Investigator (once)' },
+  { roles:['tien-tri-hao-quang'], vi:'Tiên Tri Hào Quang soi vai đặc biệt', en:'Aura Seer checks a player' },
+  { roles:['phap-su-soi'], vi:'Pháp Sư Sói tìm Tiên Tri', en:'Sorceress looks for the Seer' },
+  { roles:['phu-thuy-gia'], vi:'Phù Thủy Già đuổi một người khỏi làng ngày mai', en:'Old Hag banishes a player' },
+  { roles:['nguoi-phu-phep'], vi:'Người Phù Phép bịt miệng một người ngày mai', en:'Spellcaster silences a player' },
+  { roles:['ke-pha-roi'], vi:'Kẻ Phá Rối (một lần): hôm sau treo cổ 2 người?', en:'Troublemaker (once)' },
+  { roles:['truong-giao-phai'], vi:'Trưởng Giáo Phái chiêu mộ một người', en:'Cult Leader recruits' },
+  { roles:['con-ma'], notFirst:true, vi:'Con Ma viết một gợi ý (không ghi tên)', en:'Ghost writes a clue' },
+  { roles:['say-ruou'], nightEq:3, vi:'Đêm 3: đưa Say Rượu vai thật', en:'Night 3: give the Drunk their real role' }
+];
+const DAY = [
+  { vi:'Cả làng mở mắt. Báo ai đã chết đêm qua', en:'Announce the dead' },
+  { roles:['phu-thuy-gia','nguoi-phu-phep'], vi:'Người bị Phù Thủy Già đuổi ngồi ngoài; người bị phù phép không được nói', en:'Banished sit out, silenced stay quiet' },
+  { vi:'Thảo luận, tố cáo, bào chữa', en:'Discuss' },
+  { roles:['thi-truong','thang-ngoc','nguoi-yeu-hoa-binh'], vi:'Bỏ phiếu: Thị Trưởng ×2, Thằng Ngốc luôn treo, Người Yêu Hòa Bình luôn tha', en:'Vote' },
+  { roles:['thieu-nu','hoang-tu'], vi:'Trước khi lật bài: Thiếu Nữ có thể chết thay; Hoàng Tử lật bài được tha', en:'Martyr / Prince' },
+  { vi:'Bấm Loại người bị treo cổ ở tab Ván', en:'Mark the lynched player' }
+];
+
+/* =============== TIỆN ÍCH =============== */
+const $ = (s, r=document) => r.querySelector(s);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const store = {
+  get(k){ try { return JSON.parse(localStorage.getItem(k)); } catch(e){ return null; } },
+  set(k,v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch(e){} },
+  del(k){ try { localStorage.removeItem(k); } catch(e){} }
+};
+function toast(msg){ const t=$('#toast'); t.textContent=msg; t.style.display='block'; clearTimeout(toast._t); toast._t=setTimeout(()=>t.style.display='none',2200); }
+function icon(path, color, size){ return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="${color}" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${path}"></path></svg>`; }
+const roleColor = k => TEAMS[(ROLES[k]||ROLES['dan-thuong'])[2]][2];
+const roleName = k => (ROLES[k]||['?'])[0];
+const ERR = {
+  BAD_PIN:'Mã PIN phải gồm 4–6 chữ số', BAD_NAME:'Tên từ 1 đến 24 ký tự', PIN_TAKEN:'PIN này đang có phòng khác dùng, chọn PIN khác',
+  NO_ROOM:'Không tìm thấy phòng với PIN này', ALREADY_STARTED:'Ván đã chia bài, nhờ quản trò bấm Ván mới để vào', NAME_TAKEN:'Tên này đã có người dùng',
+  ROOM_FULL:'Phòng đã đầy', NOT_ADMIN:'Máy này không có quyền quản trò', ROLE_COUNT_MISMATCH:'Số vai phải bằng số người chơi', TOO_FEW_PLAYERS:'Cần ít nhất 3 người',
+  BUSY:'Máy chủ đang bận, thử lại', NETWORK:'Mất kết nối, đang thử lại…', NOT_IN_ROOM:'Bạn không còn trong phòng', NO_API:'Chưa cài link máy chủ (API_URL)'
+};
+const errText = c => ERR[c] || ('Lỗi: ' + c);
+
+/* =============== MÁY CHỦ =============== */
+const params = new URLSearchParams(location.search);
+const MOCK = params.has('mock') || !CONFIG.API_URL;
+async function api(action, data){
+  const body = Object.assign({ action }, data || {});
+  if (MOCK) return Mock.call(body);
+  let res;
+  try {
+    res = await fetch(CONFIG.API_URL, { method:'POST', headers:{ 'Content-Type':'text/plain;charset=utf-8' }, body: JSON.stringify(body), redirect:'follow' });
+  } catch(e){ return { ok:false, error:'NETWORK' }; }
+  try { return await res.json(); } catch(e){ return { ok:false, error:'NETWORK' }; }
+}
+// máy chủ giả để thử (dữ liệu trong localStorage, chung giữa các tab)
+const Mock = {
+  load(){ return store.get('masoi-mock') || {}; },
+  save(d){ store.set('masoi-mock', d); },
+  uuid(){ return 'x'+Math.random().toString(36).slice(2)+Date.now().toString(36); },
+  async call(req){
+    await new Promise(r=>setTimeout(r, 150));
+    const db = this.load();
+    const fail = e => ({ ok:false, error:e });
+    const pin = String(req.pin||'').trim();
+    if (!/^\d{4,6}$/.test(pin)) return fail('BAD_PIN');
+    let room = db[pin];
+    const live = room && room.status !== 'ended';
+    const pview = (r, me) => { const v = { pin:r.pin, status:r.status, round:r.round, version:r.version, id:me.id, name:me.name, count:r.players.length, players:r.players.map(p=>({name:p.name, seat:p.seat, alive:p.alive})) }; if (r.status==='playing'){ v.role=me.role; v.seat=me.seat; v.alive=me.alive; } return v; };
+    const aview = r => { const c = JSON.parse(JSON.stringify(r)); c.players.forEach(p=>delete p.token); return c; };
+    const touch = r => { r.updated = Date.now(); r.version++; db[pin]=r; this.save(db); };
+    const admin = () => { if (!live) return 'NO_ROOM'; if (req.adminToken !== room.adminToken) return 'NOT_ADMIN'; return null; };
+    const shuffle = a => { for (let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; };
+    switch (req.action){
+      case 'create':
+        if (live) return fail('PIN_TAKEN');
+        room = { pin, adminToken:this.uuid(), status:'lobby', round:0, created:Date.now(), updated:Date.now(), version:1, players:[], deck:{}, night:1, checks:{}, notes:{}, flags:{} };
+        touch(room); return { ok:true, adminToken:room.adminToken, room:aview(room) };
+      case 'join': {
+        if (!live) return fail('NO_ROOM');
+        const name = String(req.name||'').replace(/[<>]/g,'').replace(/\s+/g,' ').trim();
+        if (req.token){ const me = room.players.find(p=>p.token===req.token); if (me) return { ok:true, playerId:me.id, token:me.token, me:pview(room,me) }; }
+        if (!name || name.length>24) return fail('BAD_NAME');
+        if (room.status!=='lobby') return fail('ALREADY_STARTED');
+        if (room.players.some(p=>p.name.toLowerCase()===name.toLowerCase())) return fail('NAME_TAKEN');
+        const p = { id:'p'+this.uuid().slice(1,9), token:this.uuid(), name, joined:Date.now(), seat:null, role:null, alive:true };
+        room.players.push(p); touch(room); return { ok:true, playerId:p.id, token:p.token, me:pview(room,p) };
+      }
+      case 'me': { if (!live) return fail('NO_ROOM'); const me = room.players.find(p=>p.token===req.token); if (!me) return fail('NOT_IN_ROOM'); return { ok:true, me:pview(room,me) }; }
+      case 'leave': { if (live && room.status==='lobby'){ room.players = room.players.filter(p=>p.token!==req.token); touch(room); } return { ok:true }; }
+      case 'admin': { const e=admin(); if (e) return fail(e); return { ok:true, room:aview(room) }; }
+      default: {
+        const e = admin(); if (e) return fail(e);
+        if (req.action==='kick') room.players = room.players.filter(p=>p.id!==req.playerId);
+        else if (req.action==='deal'){
+          const roles = (req.roles||[]).slice(); const n = room.players.length;
+          if (n<3) return fail('TOO_FEW_PLAYERS'); if (roles.length!==n) return fail('ROLE_COUNT_MISMATCH');
+          shuffle(roles); const seats = shuffle(Array.from({length:n},(_,i)=>i+1));
+          room.players.forEach((p,i)=>{ p.role=roles[i]; p.seat=seats[i]; p.alive=true; });
+          Object.assign(room, { status:'playing', round:room.round+1, deck:req.deck||{}, night:1, checks:{}, notes:{}, flags:{} });
+        }
+        else if (req.action==='setAlive'){ const p = room.players.find(x=>x.id===req.playerId); if (!p) return fail('NO_PLAYER'); p.alive=!!req.alive; }
+        else if (req.action==='save'){ ['checks','notes','flags'].forEach(k=>{ if (req[k]) room[k]=req[k]; }); if (req.night!=null) room.night=req.night; }
+        else if (req.action==='newGame'){ room.status='lobby'; room.players.forEach(p=>{p.role=null;p.seat=null;p.alive=true;}); Object.assign(room,{checks:{},notes:{},flags:{},night:1}); }
+        else if (req.action==='end'){ room.status='ended'; }
+        else return fail('UNKNOWN_ACTION');
+        touch(room); return { ok:true, room:aview(room) };
+      }
+    }
+  }
+};
+
+/* =============== TRẠNG THÁI =============== */
+const S = {
+  view: 'home',          // home | create | join | player | admin
+  joinErr: '', createErr: '', busy:false,
+  me: null, player: store.get('masoi-player'),    // {pin, token}
+  adminSess: store.get('masoi-admin'),            // {pin, adminToken}
+  room: null, tab: 'lobby', online: true,
+  deck: {},              // vai đang chọn {key:count}
+  local: null,           // bản nháp checks/notes/flags/night chưa lưu
+  dirty: false, reveal:false, confirmKick:null
+};
+let pollTimer = null;
+
+function go(view){ S.view = view; render(); schedule(0); }
+function schedule(ms){
+  clearTimeout(pollTimer);
+  if (S.view==='player' || S.view==='admin') pollTimer = setTimeout(poll, ms);
+}
+async function poll(){
+  if (document.hidden){ schedule(2000); return; }
+  if (S.view==='admin' && S.adminSess){
+    const r = await api('admin', S.adminSess);
+    if (r.ok){ S.online=true; applyRoom(r.room); }
+    else if (r.error==='NETWORK' || r.error==='BUSY'){ S.online=false; renderStatus(); }
+    else { toast(errText(r.error)); if (r.error==='NO_ROOM' || r.error==='NOT_ADMIN'){ store.del('masoi-admin'); S.adminSess=null; go('home'); return; } }
+    schedule(CONFIG.POLL_ADMIN);
+  } else if (S.view==='player' && S.player){
+    const r = await api('me', S.player);
+    if (r.ok){ S.online=true; const prev = S.me; S.me = r.me; if (!prev || prev.version!==r.me.version || prev.status!==r.me.status) render(); else renderStatus(); }
+    else if (r.error==='NETWORK' || r.error==='BUSY'){ S.online=false; renderStatus(); }
+    else { toast(errText(r.error)); store.del('masoi-player'); S.player=null; S.me=null; go('join'); return; }
+    schedule(S.me && S.me.status==='playing' ? CONFIG.POLL_PLAYER_GAME : CONFIG.POLL_PLAYER_LOBBY);
+  }
+}
+function applyRoom(room){
+  const first = !S.room;
+  const changed = first || S.room.version !== room.version;
+  S.room = room;
+  if (!S.dirty) S.local = { checks: room.checks||{}, notes: room.notes||{}, flags: room.flags||{}, night: room.night||1 };
+  if (first && room.status==='playing') S.tab='game';
+  if (changed && typing()){ S.pendingRender = true; renderStatus(); return; }
+  if (changed) render(); else renderStatus();
+}
+function typing(){ const a = document.activeElement; return !!(a && $('#app').contains(a) && /^(INPUT|TEXTAREA)$/.test(a.tagName) && a.type!=='checkbox'); }
+document.addEventListener('focusout', ()=>setTimeout(()=>{ if (S.pendingRender && !typing()){ S.pendingRender=false; render(); } }, 50));
+
+/* =============== GỢI Ý BỘ VAI =============== */
+function suggest(n){
+  const d = {};
+  const add = (k, c=1) => d[k] = (d[k]||0) + c;
+  const W = n<=5 ? 1 : n<=8 ? 1 : n<=11 ? 2 : n<=15 ? 3 : Math.round(n*0.22);
+  const wolfExtras = ['soi-con','ke-phan-boi','phap-su-soi','soi-tuyet','soi-an-chay'].slice(0, Math.min(5, Math.floor((W-1)/2)));
+  wolfExtras.forEach(k=>add(k)); add('soi', W - wolfExtras.length);
+  const soloN = n>=12 ? Math.min(4, Math.floor(n/12)) : 0;
+  ['chan-doi','du-con','soi-co-don','truong-giao-phai'].slice(0, soloN).forEach(k=>add(k));
+  const rest = n - W - soloN;
+  const pool = ['tien-tri','bao-ve','phu-thuy','tho-san','than-tinh-yeu','chu-quan','thi-truong','thang-ngoc','nguoi-hoa-soi','sinh-doi','tien-tri-tap-su','thieu-nu','hoang-tu','nguoi-benh','thay-tu','tham-tu','tien-tri-hao-quang','nguoi-cung-coi','ong-gia','phu-thuy-gia','nguoi-phu-phep','ke-pha-roi','nguoi-yeu-hoa-binh','con-ma','ke-bi-nguyen-rua','nhan-ban','say-ruou'];
+  let specials = Math.min(rest, Math.round(rest * (n<12 ? 0.6 : 0.8)));
+  for (const k of pool){
+    if (specials <= 0) break;
+    if (k==='sinh-doi'){ if (specials>=2){ add(k,2); specials-=2; } continue; }
+    add(k); specials--;
+  }
+  const used = Object.values(d).reduce((a,b)=>a+b,0);
+  if (n-used > 0) add('dan-thuong', n-used);
+  return d;
+}
+const deckTotal = d => Object.values(d).reduce((a,b)=>a+b,0);
+const deckList = d => Object.entries(d).flatMap(([k,c])=>Array(c).fill(k));
+
+/* =============== VẼ =============== */
+function render(){
+  const el = $('#app');
+  const v = S.view;
+  if (v==='home') el.innerHTML = viewHome();
+  else if (v==='join') el.innerHTML = viewJoin();
+  else if (v==='create') el.innerHTML = viewCreate();
+  else if (v==='player') el.innerHTML = viewPlayer();
+  else if (v==='admin') el.innerHTML = viewAdmin();
+  bind();
+}
+function renderStatus(){
+  const s = $('#netstatus'); if (!s) return;
+  s.innerHTML = S.online ? '<span class="dot"></span> Đã kết nối' : '<span class="dot bad"></span> Mất kết nối, đang thử lại…';
+}
+const header = sub => `<div class="logo"><div class="moon">${icon(WOLF+' M10 17l2 1 2-1','#111',30)}</div><div><h1 style="font-size:26px">Ma Sói Saigonesee</h1><div class="muted small">${sub||'Werewolf · Saigonesee'}</div></div></div>`;
+
+function viewHome(){
+  return `<div class="wrap stack" style="padding-top:28px">
+    ${header()}
+    <div class="card stack">
+      <h2 style="font-size:20px">Người chơi <span class="en">Player</span></h2>
+      <p class="muted" style="margin:0">Nhập mã PIN quản trò đọc và tên của bạn.</p>
+      <button class="btn-gold" data-go="join">Vào phòng <span class="en" style="color:#3a3000">Join a room</span></button>
+    </div>
+    <div class="card stack">
+      <h2 style="font-size:20px">Quản trò <span class="en">Narrator</span></h2>
+      <p class="muted" style="margin:0">Tạo phòng mới với mã PIN của riêng bạn.</p>
+      ${S.adminSess ? `<button data-act="resumeAdmin">Quay lại phòng ${esc(S.adminSess.pin)} <span class="en">Resume</span></button>` : ''}
+      <button class="btn-ghost" data-go="create">Tạo phòng <span class="en">Create room</span></button>
+    </div>
+    ${MOCK ? '<p class="muted small">Chế độ thử (dữ liệu giả trong trình duyệt). Mở thêm tab để giả nhiều người chơi.</p>' : ''}
+  </div>`;
+}
+function viewJoin(){
+  const pin = params.get('pin') || '';
+  return `<div class="wrap stack" style="padding-top:28px">
+    ${header('Vào phòng · Join')}
+    <form class="card stack" id="joinForm" autocomplete="off">
+      <div><label for="jpin">Mã PIN phòng <span class="en">Room PIN</span></label><input id="jpin" inputmode="numeric" pattern="[0-9]*" maxlength="6" value="${esc(pin)}" placeholder="VD: 2468" required></div>
+      <div><label for="jname">Tên của bạn <span class="en">Your name</span></label><input id="jname" maxlength="24" placeholder="Tên mọi người gọi bạn" required></div>
+      <div class="err" id="jerr">${esc(S.joinErr)}</div>
+      <button class="btn-gold" type="submit" ${S.busy?'disabled':''}>${S.busy?'Đang vào…':'Vào phòng · Join'}</button>
+      <button type="button" class="btn-ghost" data-go="home">Quay lại</button>
+    </form>
+  </div>`;
+}
+function viewCreate(){
+  return `<div class="wrap stack" style="padding-top:28px">
+    ${header('Tạo phòng · Create room')}
+    <form class="card stack" id="createForm" autocomplete="off">
+      <div><label for="cpin">Đặt mã PIN cho phòng (4–6 số) <span class="en">Choose a PIN</span></label><input id="cpin" inputmode="numeric" pattern="[0-9]*" maxlength="6" placeholder="VD: 2468" required></div>
+      <p class="muted small" style="margin:0">Người chơi dùng mã này để vào. Chỉ máy này có quyền quản trò.</p>
+      <div class="err">${esc(S.createErr)}</div>
+      <button class="btn-gold" type="submit" ${S.busy?'disabled':''}>${S.busy?'Đang tạo…':'Tạo phòng · Create'}</button>
+      <button type="button" class="btn-ghost" data-go="home">Quay lại</button>
+    </form>
+  </div>`;
+}
+
+function cardFace(key, seat){
+  const r = ROLES[key] || ROLES['dan-thuong']; const t = TEAMS[r[2]];
+  return `<svg viewBox="0 0 216 302" width="100%" height="100%" role="img" aria-label="${esc(r[0])}">
+    <rect width="216" height="302" fill="#161412"/>
+    <circle cx="24" cy="40" r="1.5" fill="#b5ab9c"/><circle cx="190" cy="56" r="1.5" fill="#b5ab9c"/><circle cx="36" cy="96" r="1" fill="#b5ab9c"/>
+    <rect x="14" y="13" width="${Math.min(150,(t[0].length+t[1].length)*6.2+28)}" height="20" rx="10" fill="${t[2]}"/>
+    <text x="24" y="27" font-family="Be Vietnam Pro" font-size="10" font-weight="700" fill="#111" textLength="${Math.min(150,(t[0].length+t[1].length)*6.2+28)-20}" lengthAdjust="spacingAndGlyphs">${esc(t[0].toUpperCase())} · ${esc(t[1].toUpperCase())}</text>
+    ${seat ? `<text x="202" y="28" text-anchor="end" font-family="Fredoka" font-size="13" font-weight="600" fill="#f3d03e">Ghế ${seat}</text>` : ''}
+    <circle cx="108" cy="84" r="38" fill="#221f1b" stroke="${t[2]}" stroke-width="2"/>
+    <g transform="translate(85 61) scale(1.92)" fill="none" stroke="${t[2]}" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="${r[3]}"/></g>
+    <text x="108" y="148" text-anchor="middle" font-family="Fredoka" font-size="20" font-weight="600" fill="#f7f2e8">${esc(r[0])}</text>
+    <text x="108" y="163" text-anchor="middle" font-family="Be Vietnam Pro" font-size="9.5" font-weight="700" letter-spacing="1.4" fill="${t[2]}">${esc(r[1].toUpperCase())}</text>
+    <foreignObject x="12" y="170" width="192" height="108"><div xmlns="http://www.w3.org/1999/xhtml" style="font-family:'Be Vietnam Pro',sans-serif;text-align:center;color:#f7f2e8;font-size:10.5px;line-height:13.5px">${esc(r[4])}<div style="color:#b5ab9c;font-style:italic;font-size:10px;line-height:12.5px;margin-top:5px">${esc(r[5])}</div></div></foreignObject>
+    <line x1="14" y1="282" x2="202" y2="282" stroke="#3a352e"/>
+    <text x="108" y="295" text-anchor="middle" font-family="Be Vietnam Pro" font-size="8" font-weight="600" letter-spacing="1.6" fill="#b5ab9c">SAIGONESEE · MA SÓI · WEREWOLF</text>
+  </svg>`;
+}
+function cardBack(){
+  return `<svg viewBox="0 0 216 302" width="100%" height="100%" aria-hidden="true">
+    <rect width="216" height="302" fill="#161412"/><rect x="10" y="10" width="196" height="282" rx="10" fill="none" stroke="#f3d03e" stroke-width="2"/>
+    <circle cx="108" cy="122" r="56" fill="#f3d03e"/>
+    <g transform="translate(74 88) scale(2.85)" fill="none" stroke="#111" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="${WOLF} M10 17l2 1 2-1"/></g>
+    <text x="108" y="214" text-anchor="middle" font-family="Fredoka" font-size="32" font-weight="600" fill="#f3d03e">MA SÓI</text>
+    <text x="108" y="236" text-anchor="middle" font-family="Fredoka" font-size="14" letter-spacing="4" fill="#f7f2e8">WEREWOLF</text>
+    <text x="108" y="262" text-anchor="middle" font-family="Be Vietnam Pro" font-size="12" font-weight="600" fill="#b5ab9c">Giữ để xem · Hold to reveal</text>
+  </svg>`;
+}
+
+function viewPlayer(){
+  const m = S.me;
+  if (!m) return `<div class="wrap"><p class="muted">Đang tải…</p></div>`;
+  const top = `<div class="row" style="justify-content:space-between"><div><div class="disp" style="font-size:20px">${esc(m.name)}</div><div class="muted small">Phòng ${esc(m.pin)} · ${m.count} người</div></div><div class="status" id="netstatus"></div></div>`;
+  if (m.status==='lobby'){
+    return `<div class="wrap stack">${top}
+      <div class="card stack" style="text-align:center;padding:28px 16px">
+        <div class="moon" style="margin:0 auto;width:72px;height:72px">${icon(WOLF+' M10 17l2 1 2-1','#111',42)}</div>
+        <h2 style="font-size:22px">Đang chờ quản trò chia bài…</h2>
+        <div class="muted">Waiting for the narrator to deal</div>
+      </div>
+      <div class="card stack"><div class="muted small">Đã vào phòng (${m.count}) · Joined</div>
+        <div class="chips">${m.players.map(p=>`<span class="chip">${esc(p.name)}</span>`).join('')}</div></div>
+      <button class="btn-ghost" data-act="leave">Rời phòng · Leave</button>
+    </div>`;
+  }
+  const seats = m.players.slice().sort((a,b)=>(a.seat||0)-(b.seat||0));
+  return `<div class="wrap stack">${top}
+    ${m.alive===false ? `<div class="deadbanner"><div class="disp" style="font-size:22px">Bạn đã chết</div><div>You are dead. Giữ im lặng đến hết ván nhé.</div></div>` : ''}
+    <div class="flipzone" id="flipzone"><div class="flip ${S.reveal?'show':''}" id="flip">
+      <div class="face back">${cardBack()}</div>
+      <div class="face front">${cardFace(m.role, m.seat)}</div>
+    </div></div>
+    <p class="muted small" style="text-align:center;margin:0">Giữ ngón tay lên thẻ để xem vai, thả ra để úp lại.<br>Hold the card to reveal, release to hide.</p>
+    <div class="card stack"><div class="row" style="justify-content:space-between"><div class="disp" style="font-size:20px">Ghế số ${m.seat} <span class="en">Seat ${m.seat}</span></div></div>
+      <div class="muted small">Ngồi theo vòng tròn theo số ghế · Sit in a circle by seat number</div>
+      <div class="seatlist">${seats.map(p=>`<div class="${p.seat===m.seat?'me':''} ${p.alive===false?'x':''}"><b>${p.seat}</b> · ${esc(p.name)}</div>`).join('')}</div>
+    </div>
+  </div>`;
+}
+
+function viewAdmin(){
+  const r = S.room;
+  if (!r) return `<div class="wrap"><p class="muted">Đang tải phòng…</p></div>`;
+  const joinUrl = location.origin + location.pathname + '?pin=' + encodeURIComponent(r.pin) + (MOCK && params.has('mock') ? '&mock=1' : '');
+  const tabs = [['lobby','Phòng'],['roles','Chọn bài'],['game','Ván'],['night','Đêm/Ngày']];
+  let body = '';
+  if (S.tab==='lobby') body = adminLobby(r, joinUrl);
+  else if (S.tab==='roles') body = adminRoles(r);
+  else if (S.tab==='game') body = adminGame(r);
+  else body = adminNight(r);
+  return `<div class="wrap stack">
+    <div class="row" style="justify-content:space-between">
+      <div><div class="muted small">Mã PIN phòng · Room PIN</div><div class="disp" style="font-size:38px;letter-spacing:4px;color:var(--gold)">${esc(r.pin)}</div></div>
+      <div style="text-align:right"><div class="disp" style="font-size:22px">${r.players.length} người</div><div class="status" id="netstatus"></div></div>
+    </div>
+    <div class="tabs" role="tablist">${tabs.map(([k,l])=>`<button role="tab" class="${S.tab===k?'on':''}" data-tab="${k}">${l}</button>`).join('')}</div>
+    ${body}
+  </div>`;
+}
+function adminLobby(r, joinUrl){
+  const adminUrl = location.origin + location.pathname + '?admin=' + encodeURIComponent(r.pin) + '&key=' + encodeURIComponent(S.adminSess.adminToken) + (params.has('mock')?'&mock=1':'');
+  return `<div class="card stack">
+      <div class="row" style="align-items:flex-start;gap:16px">
+        <img class="qr" alt="Mã QR vào phòng" src="https://api.qrserver.com/v1/create-qr-code/?size=280x280&margin=0&data=${encodeURIComponent(joinUrl)}">
+        <div class="stack" style="flex:1;min-width:180px;gap:8px">
+          <div class="disp" style="font-size:18px">Mời người chơi <span class="en">Invite</span></div>
+          <div class="muted small">Quét mã QR, hoặc mở link rồi nhập PIN <b style="color:var(--ink)">${esc(r.pin)}</b> và tên.</div>
+          <div class="small" style="word-break:break-all">${esc(joinUrl)}</div>
+          <button data-copy="${esc(joinUrl)}">Sao chép link mời</button>
+        </div>
+      </div>
+    </div>
+    <div class="card stack">
+      <div class="row" style="justify-content:space-between"><div class="disp" style="font-size:18px">Đã vào phòng (${r.players.length})</div>${r.status==='playing'?'<span class="pill" style="background:var(--ok)">Đang chơi ván '+r.round+'</span>':''}</div>
+      ${r.players.length ? `<div class="chips">${r.players.map(p=>`<span class="chip">${esc(p.name)}${r.status==='lobby'?`<button aria-label="Xóa ${esc(p.name)}" data-kick="${esc(p.id)}">${S.confirmKick===p.id?'Xóa?':'×'}</button>`:''}</span>`).join('')}</div>` : '<div class="muted">Chưa có ai. Đưa mã QR cho mọi người quét.</div>'}
+      ${r.status==='lobby' ? `<button class="btn-gold" data-tab="roles" ${r.players.length<3?'disabled':''}>Tiếp: chọn bài · Next: pick roles</button>` : ''}
+    </div>
+    <div class="card stack">
+      <div class="disp" style="font-size:18px">Máy quản trò khác</div>
+      <div class="muted small">Mở link này trên máy khác để quản trò ở đó. Đừng gửi cho người chơi.</div>
+      <button data-copy="${esc(adminUrl)}">Sao chép link quản trò</button>
+      <div class="row">
+        ${r.status==='playing' ? '<button class="btn-ghost" data-act="newGame">Ván mới · New game</button>' : ''}
+        <button class="btn-danger" data-act="endRoom">${S.confirmKick==='__end'?'Bấm lần nữa để đóng':'Đóng phòng'}</button>
+      </div>
+    </div>`;
+}
+function adminRoles(r){
+  const n = r.players.length;
+  if (r.status==='playing'){
+    const d = r.deck||{};
+    return `<div class="card stack"><div class="disp" style="font-size:18px">Ván ${r.round} đang chơi</div>
+      <div class="muted">Bộ vai đã chia:</div>
+      <div class="chips">${Object.entries(d).map(([k,c])=>`<span class="chip" style="border:1px solid ${roleColor(k)}">${esc(roleName(k))}${c>1?' ×'+c:''}</span>`).join('')}</div>
+      <button class="btn-ghost" data-act="newGame">Ván mới (giữ người chơi, chia lại)</button></div>`;
+  }
+  const d = S.deck; const total = deckTotal(d);
+  const groups = ['W','S','X','T'];
+  return `<div class="card stack">
+      <div class="row" style="justify-content:space-between"><div class="disp" style="font-size:18px">Chọn vai cho ${n} người</div><button data-act="suggest" ${n<3?'disabled':''}>Gợi ý · Suggest</button></div>
+      <div class="muted small">Gợi ý dựa trên bộ thẻ in và số người đã vào. Bấm − / + để chỉnh.</div>
+    </div>
+    ${groups.map(g=>`<div class="card"><div class="grp-title" style="color:${TEAMS[g][2]}">${TEAMS[g][0]} <span class="en">${TEAMS[g][1]}</span></div>
+      ${Object.keys(ROLES).filter(k=>ROLES[k][2]===g).map(k=>{ const c=d[k]||0; const R=ROLES[k]; return `<div class="rp">
+        <div class="ico" style="border-color:${TEAMS[g][2]}">${icon(R[3],TEAMS[g][2],20)}</div>
+        <div class="nm"><b>${esc(R[0])} <span class="en">${esc(R[1])}</span></b><span class="muted small">${esc(R[4])}</span></div>
+        <div class="step"><button aria-label="Bớt ${esc(R[0])}" data-dec="${k}" ${c?'':'disabled'}>−</button><span>${c}</span><button aria-label="Thêm ${esc(R[0])}" data-inc="${k}">+</button></div>
+      </div>`; }).join('')}</div>`).join('')}
+    <div class="bar"><div class="card row" style="justify-content:space-between">
+      <div><div class="disp" style="font-size:20px;color:${total===n?'var(--ok)':'var(--gold)'}">${total} / ${n}</div><div class="muted small">${total===n?'Đủ vai':'Số vai phải bằng số người'}</div></div>
+      <button class="btn-gold" data-act="deal" ${total===n&&n>=3&&!S.busy?'':'disabled'}>${S.busy?'Đang chia…':'Chia bài · Deal'}</button>
+    </div></div>`;
+}
+function teamCount(r){
+  const alive = r.players.filter(p=>p.alive);
+  const c = { W:0, S:0, X:0, T:0 };
+  alive.forEach(p=>{ c[(ROLES[p.role]||ROLES['dan-thuong'])[2]]++; });
+  return c;
+}
+function adminGame(r){
+  if (r.status!=='playing') return `<div class="card muted">Chưa chia bài. Vào tab Chọn bài.</div>`;
+  const L = S.local; const c = teamCount(r);
+  const ps = r.players.slice().sort((a,b)=>a.seat-b.seat);
+  return `<div class="card stack" style="gap:8px">
+      <div class="muted small">Còn sống · Alive</div>
+      <div class="sum">${['W','S','X','T'].map(g=>`<span class="pill" style="background:${TEAMS[g][2]}">${TEAMS[g][0]}: ${c[g]}</span>`).join('')}</div>
+    </div>
+    <div class="card">
+      ${ps.map(p=>{ const R = ROLES[p.role]||ROLES['dan-thuong']; const col = TEAMS[R[2]][2]; const f = L.flags[p.id]||{}; const rf = ROLE_FLAGS[p.role]||[];
+        return `<div class="pl ${p.alive?'':'dead'}">
+          <div class="seat">${p.seat}</div>
+          <div style="min-width:0"><div class="pname" style="font-weight:700">${esc(p.name)}${f.lover?' <span style="color:#ff8fb0">♥</span>':''}</div>
+            <div class="row" style="gap:6px"><span style="display:inline-flex">${icon(R[3],col,18)}</span><span style="color:${col};font-weight:600">${esc(R[0])}</span><span class="en">${esc(R[1])}</span></div></div>
+          <button class="${p.alive?'btn-danger':''}" data-alive="${esc(p.id)}" data-v="${p.alive?0:1}">${p.alive?'Loại':'Hồi sinh'}</button>
+          <div class="flags">
+            <label class="flag"><input type="checkbox" data-flag="${esc(p.id)}" data-k="lover" ${f.lover?'checked':''}>♥ Cặp đôi</label>
+            ${rf.map((t,i)=>`<label class="flag"><input type="checkbox" data-flag="${esc(p.id)}" data-k="f${i}" ${f['f'+i]?'checked':''}>${esc(t)}</label>`).join('')}
+            <input class="note" data-note="${esc(p.id)}" placeholder="${esc(NOTE_HINT[p.role]||'Ghi chú…')}" value="${esc(f.note||'')}" maxlength="80">
+          </div>
+        </div>`; }).join('')}
+    </div>
+    <div class="row"><button class="btn-ghost" data-act="newGame">Ván mới · New game</button></div>`;
+}
+function holders(r, roles){ return r.players.filter(p=>roles.includes(p.role)); }
+function adminNight(r){
+  if (r.status!=='playing') return `<div class="card muted">Chưa chia bài.</div>`;
+  const L = S.local; const night = L.night;
+  const steps = NIGHT.filter(s => (s.first ? night===1 : true) && (!s.notFirst || night>1) && (!s.nightEq || night===s.nightEq))
+    .map((s,i)=>({ s, i:NIGHT.indexOf(s), hs:holders(r, s.roles) })).filter(x=>x.hs.length);
+  const dsteps = DAY.map((s,i)=>({ s, i, hs: s.roles ? holders(r, s.roles) : null })).filter(x=>!x.hs || x.hs.length);
+  const ck = L.checks['n'+night] || {}; const dk = L.checks['d'+night] || {};
+  const who = hs => hs.map(p=>`<span style="${p.alive?'':'text-decoration:line-through;opacity:.6'}">${p.seat}·${esc(p.name)} (${esc(roleName(p.role))})</span>`).join(', ');
+  const allDead = hs => hs.every(p=>!p.alive);
+  return `<div class="card row" style="justify-content:space-between">
+      <button aria-label="Đêm trước" data-act="nightPrev" ${night<=1?'disabled':''}>‹</button>
+      <div style="text-align:center"><div class="disp" style="font-size:24px">Đêm ${night}</div><div class="en">Night ${night}${night===1?' · đêm đầu':''}</div></div>
+      <button aria-label="Đêm sau" data-act="nightNext">›</button>
+    </div>
+    <div class="card"><div class="grp-title">Ban đêm · Night</div>
+      ${steps.map(({s,i,hs})=>`<label class="ck ${ck[i]?'done':''}"><input type="checkbox" data-ck="n${night}" data-i="${i}" ${ck[i]?'checked':''}>
+        <div><div class="ckt">${esc(s.vi)}</div><div class="who">${who(hs)}${allDead(hs)?' · đã chết, vẫn gọi giả':''}</div></div></label>`).join('')}
+      <div style="margin-top:12px"><label for="nnote">Ghi chú đêm ${night} (Sói cắn ai, Bảo Vệ giữ ai…)</label><textarea id="nnote" rows="3" data-nnote="${night}">${esc(L.notes['n'+night]||'')}</textarea></div>
+    </div>
+    <div class="card"><div class="grp-title">Ban ngày ${night} · Day</div>
+      ${dsteps.map(({s,i,hs})=>`<label class="ck ${dk[i]?'done':''}"><input type="checkbox" data-ck="d${night}" data-i="${i}" ${dk[i]?'checked':''}>
+        <div><div class="ckt">${esc(s.vi)}</div>${hs?`<div class="who">${who(hs)}</div>`:''}</div></label>`).join('')}
+      <div style="margin-top:12px"><label for="dnote">Ghi chú ngày ${night}</label><textarea id="dnote" rows="2" data-nnote="d${night}">${esc(L.notes['nd'+night]||'')}</textarea></div>
+      <button class="btn-gold" style="margin-top:12px;width:100%" data-act="nightNext">Sang đêm ${night+1} · Next night</button>
+    </div>`;
+}
+
+/* =============== SỰ KIỆN =============== */
+let saveTimer = null;
+function markDirty(){
+  S.dirty = true; clearTimeout(saveTimer);
+  saveTimer = setTimeout(async ()=>{
+    const snap = JSON.parse(JSON.stringify(S.local));
+    const r = await api('save', Object.assign({}, S.adminSess, snap));
+    if (r.ok){ if (JSON.stringify(snap)===JSON.stringify(S.local)){ S.dirty=false; } S.room = r.room; }
+    else { S.online = r.error!=='NETWORK'; toast(errText(r.error)); markDirty(); }
+  }, CONFIG.SAVE_DEBOUNCE);
+}
+async function adminAct(action, extra){
+  S.busy = true; render();
+  const r = await api(action, Object.assign({}, S.adminSess, extra||{}));
+  S.busy = false;
+  if (r.ok){ S.dirty=false; S.room=null; applyRoom(r.room); return true; }
+  toast(errText(r.error)); render(); return false;
+}
+function bind(){
+  const el = $('#app');
+  el.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{ S.joinErr=S.createErr=''; go(b.dataset.go); });
+  el.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{ S.tab=b.dataset.tab; S.confirmKick=null; if (S.tab==='roles' && !deckTotal(S.deck) && S.room) S.deck = suggest(S.room.players.length); render(); window.scrollTo(0,0); });
+  el.querySelectorAll('[data-copy]').forEach(b=>b.onclick=async()=>{ try{ await navigator.clipboard.writeText(b.dataset.copy); toast('Đã sao chép'); } catch(e){ prompt('Sao chép link:', b.dataset.copy); } });
+  el.querySelectorAll('[data-inc]').forEach(b=>b.onclick=()=>{ const k=b.dataset.inc; S.deck[k]=(S.deck[k]||0)+1; render(); });
+  el.querySelectorAll('[data-dec]').forEach(b=>b.onclick=()=>{ const k=b.dataset.dec; S.deck[k]=Math.max(0,(S.deck[k]||0)-1); if(!S.deck[k]) delete S.deck[k]; render(); });
+  el.querySelectorAll('[data-kick]').forEach(b=>b.onclick=async()=>{ const id=b.dataset.kick; if (S.confirmKick!==id){ S.confirmKick=id; render(); return; } S.confirmKick=null; await adminAct('kick',{playerId:id}); });
+  el.querySelectorAll('[data-alive]').forEach(b=>b.onclick=()=>adminAct('setAlive',{playerId:b.dataset.alive, alive:b.dataset.v==='1'}));
+  el.querySelectorAll('[data-flag]').forEach(i=>i.onchange=()=>{ const f = S.local.flags[i.dataset.flag] = S.local.flags[i.dataset.flag]||{}; f[i.dataset.k]=i.checked; markDirty(); render(); });
+  el.querySelectorAll('[data-note]').forEach(i=>i.oninput=()=>{ const f = S.local.flags[i.dataset.note] = S.local.flags[i.dataset.note]||{}; f.note=i.value; markDirty(); });
+  el.querySelectorAll('[data-ck]').forEach(i=>i.onchange=()=>{ const g = S.local.checks[i.dataset.ck] = S.local.checks[i.dataset.ck]||{}; g[i.dataset.i]=i.checked; markDirty(); i.closest('.ck').classList.toggle('done', i.checked); });
+  el.querySelectorAll('[data-nnote]').forEach(t=>t.oninput=()=>{ S.local.notes['n'+t.dataset.nnote]=t.value; markDirty(); });
+  el.querySelectorAll('[data-act]').forEach(b=>b.onclick=()=>actions[b.dataset.act]());
+  const jf = $('#joinForm'); if (jf) jf.onsubmit = async e => { e.preventDefault(); await doJoin($('#jpin').value, $('#jname').value); };
+  const cf = $('#createForm'); if (cf) cf.onsubmit = async e => { e.preventDefault(); await doCreate($('#cpin').value); };
+  const fz = $('#flipzone');
+  if (fz){
+    const on = e => { e.preventDefault(); S.reveal=true; $('#flip').classList.add('show'); };
+    const off = () => { S.reveal=false; const f=$('#flip'); if (f) f.classList.remove('show'); };
+    fz.addEventListener('pointerdown', on); ['pointerup','pointercancel','pointerleave'].forEach(t=>fz.addEventListener(t, off));
+    fz.addEventListener('contextmenu', e=>e.preventDefault());
+  }
+  renderStatus();
+}
+const actions = {
+  resumeAdmin(){ go('admin'); },
+  suggest(){ S.deck = suggest(S.room.players.length); render(); },
+  async deal(){ const roles = deckList(S.deck); if (await adminAct('deal',{roles, deck:S.deck})){ S.tab='game'; render(); toast('Đã chia bài'); } },
+  async newGame(){ if (await adminAct('newGame')){ S.tab='roles'; S.deck = suggest(S.room.players.length); render(); } },
+  async endRoom(){ if (S.confirmKick!=='__end'){ S.confirmKick='__end'; render(); return; } S.confirmKick=null; if (await adminAct('end')){ store.del('masoi-admin'); S.adminSess=null; S.room=null; go('home'); } },
+  nightNext(){ S.local.night++; markDirty(); render(); window.scrollTo(0,0); },
+  nightPrev(){ S.local.night=Math.max(1,S.local.night-1); markDirty(); render(); },
+  async leave(){ await api('leave', S.player); store.del('masoi-player'); S.player=null; S.me=null; go('home'); }
+};
+async function doJoin(pin, name){
+  S.busy=true; S.joinErr=''; render(); $('#jpin').value=pin; $('#jname').value=name;
+  const saved = store.get('masoi-player');
+  const r = await api('join', { pin:String(pin).trim(), name, token: saved && saved.pin===String(pin).trim() ? saved.token : undefined });
+  S.busy=false;
+  if (!r.ok){ S.joinErr = errText(r.error); render(); $('#jpin').value=pin; $('#jname').value=name; return; }
+  S.player = { pin:String(pin).trim(), token:r.token }; store.set('masoi-player', S.player); S.me = r.me; go('player');
+}
+async function doCreate(pin){
+  S.busy=true; S.createErr=''; render(); $('#cpin').value=pin;
+  const r = await api('create', { pin:String(pin).trim() });
+  S.busy=false;
+  if (!r.ok){ S.createErr = errText(r.error); render(); $('#cpin').value=pin; return; }
+  S.adminSess = { pin:String(pin).trim(), adminToken:r.adminToken }; store.set('masoi-admin', S.adminSess);
+  S.room=null; S.tab='lobby'; S.deck={}; applyRoom(r.room); go('admin');
+}
+document.addEventListener('visibilitychange', ()=>{ if (!document.hidden) schedule(0); });
+
+/* =============== KHỞI ĐỘNG =============== */
+(function boot(){
+  if (params.get('admin') && params.get('key')){
+    S.adminSess = { pin: params.get('admin'), adminToken: params.get('key') }; store.set('masoi-admin', S.adminSess);
+    history.replaceState(null, '', location.pathname + (params.has('mock')?'?mock=1':''));
+    go('admin'); return;
+  }
+  if (params.get('pin')){
+    if (S.player && S.player.pin===params.get('pin')) { go('player'); return; }
+    go('join'); return;
+  }
+  if (S.player){ go('player'); return; }
+  go('home');
+})();
+window.app = { S, api, suggest, ROLES, render };
+</script>
+</body>
+</html>
