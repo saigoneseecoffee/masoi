@@ -96,6 +96,10 @@ label{display:block;font-size:14px;color:var(--muted);margin:0 0 6px}
 .toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--gold);color:#111;padding:10px 16px;border-radius:12px;font-weight:600;z-index:50;display:none}
 .sum{display:flex;gap:8px;flex-wrap:wrap}
 .sum .pill{font-size:14px}
+.libgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:8px}
+.libtile{display:flex;align-items:center;gap:10px;text-align:left;background:var(--panel);border:1px solid var(--line);padding:10px;border-radius:14px;font-weight:500}
+.libtile b{display:block;font-size:15px}
+.libtile .en{display:block}
 .langwrap{max-width:720px;margin:0 auto;padding:10px 16px 0;display:flex;justify-content:flex-end}
 .langbar{display:flex;background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:3px}
 .langbar button{min-height:38px;min-width:44px;padding:0 10px;border-radius:999px;background:transparent;color:var(--muted);font-size:14px}
@@ -130,7 +134,7 @@ const CONFIG = {
 };
 
 /* =============== VAI =============== */
-const C = { W:'#ff8a66', T:'#f3d03e', S:'#d99a4e', X:'#8ec5ff', G:'#b5ab9c' };
+const C = { W:'#ff8a66', T:'#f3d03e', S:'#d99a4e', X:'#8ec5ff', V:'#c9a2ff', G:'#b5ab9c' };
 const WOLF = 'M4 3l3 6 5-2 5 2 3-6-1 9-3 6-4 3-4-3-3-6z M9 13h.01 M15 13h.01';
 // key: [vi, en, team, icon, viAbility, enAbility]
 const ROLES = {
@@ -140,11 +144,13 @@ const ROLES = {
   'soi-an-chay': ['Sói Ăn Chay','Fruit Brute','W','M12 7c-3-2-8-1-8 5s4 9 6 9c1 0 1.5-.5 2-.5s1 .5 2 .5c2 0 6-3 6-9s-5-7-8-5z M12 7c0-2 1-4 3-5','Thức cùng bầy Sói. Nếu bạn là con Sói cuối cùng còn sống, bạn không được cắn ai.','Wolf. If you are the last wolf alive, you cannot kill.'],
   'phap-su-soi': ['Pháp Sư Sói','Sorceress','W','M12 2l6 15H6z M3 17h18 M12 9l.7 1.4 1.5.2-1.1 1 .3 1.5-1.4-.7-1.4.7.3-1.5-1.1-1 1.5-.2z','Phe Sói nhưng thức riêng. Mỗi đêm chỉ một người, Quản trò báo đó có phải Tiên Tri không.','Wolf team, wakes alone. Each night, check if a player is the Seer.'],
   'ke-phan-boi': ['Kẻ Phản Bội','Minion','W','M3 8c3-2 6-2 9 0 3-2 6-2 9 0 0 6-3 10-9 10S3 14 3 8z M7 11h3 M14 11h3','Biết ai là Sói nhưng không thức cùng Sói. Tiên Tri soi thấy bạn là dân.','Knows the wolves but never wakes with them. The Seer sees a villager.'],
+  'nanh-soi': ['Nanh Sói','Fang Face','W', WOLF+' M9 16l1 3 1-3 M13 16l1 3 1-3','Thức cùng bầy Sói. Khi bầy cắn người ngồi gần bạn nhất, bạn phải gõ leng keng (gõ ly, chìa khóa) cho cả làng nghe.','Wakes with the wolves. When the victim is the player sitting nearest you, you must make a metal clinking sound.'],
+  'ma-ca-rong': ['Ma Cà Rồng','Vampire','V','M4 5c3 1 5 3 8 3s5-2 8-3l-2 9c-1 4-3 7-6 7s-5-3-6-7z M9 11h.01 M15 11h.01 M10 15l1 2 1-2 M12 15l1 2 1-2','Phe thứ ba. Mỗi đêm cùng các Ma Cà Rồng chọn một nạn nhân; người đó chết vào lúc chạng vạng hôm sau. Sói không giết được bạn.','Third team. Each night the vampires pick a victim, who dies at dusk the next day. Wolves cannot kill you.'],
   'soi-co-don': ['Sói Cô Đơn','Lone Wolf','S','M4 6l3 5 5-2 5 2 3-5-1 8-3 5-4 3-4-3-3-5z M18 1a3 3 0 1 0 4 4 2.5 2.5 0 0 1-4-4z','Thức và cắn cùng bầy Sói, nhưng chỉ thắng khi là người cuối cùng còn sống.','Kills with the wolves, but wins only as the last one alive.'],
   'chan-doi': ['Chán Đời','Tanner','S','M7 15a4 4 0 1 1 1-7.9A5 5 0 0 1 18 8a3.5 3.5 0 0 1 0 7z M8 18l-1 3 M12 18l-1 3 M16 18l-1 3','Bạn chỉ thắng nếu bị dân làng treo cổ.','You win only if the village lynches you.'],
   'du-con': ['Du Côn','Hoodlum','S','M7 8a4 4 0 1 0 0 8 4 4 0 1 0 0-8z M17 8a4 4 0 1 0 0 8 4 4 0 1 0 0-8z M7 11v2 M17 11v2 M11 12h2','Đêm đầu chọn 2 người. Thắng nếu cả hai chết mà bạn còn sống đến cuối ván.','Night 1, pick two players. Win if both die and you survive.'],
   'truong-giao-phai': ['Trưởng Giáo Phái','Cult Leader','S','M12 3l9 16H3z M9 14h6 M12 9v2','Mỗi đêm chiêu mộ một người vào giáo phái. Thắng khi mọi người còn sống đều theo bạn.','Each night recruit one player. Win when all the living have joined.'],
-  'ke-bi-nguyen-rua': ['Kẻ Bị Nguyền Rủa','Cursed','X','M12 4a4 4 0 1 0 0 8 4 4 0 1 0 0-8z M5 21a7 7 0 0 1 14 0 M15 3l2-2 M9 3L7 1','Bạn là dân. Nếu bị Sói cắn, bạn không chết mà hóa Sói từ đêm sau.','A villager. If wolves bite you, you turn into a wolf instead of dying.'],
+  'ke-bi-nguyen-rua': ['Kẻ Bị Nguyền Rủa','Cursed','X','M12 4a4 4 0 1 0 0 8 4 4 0 1 0 0-8z M5 21a7 7 0 0 1 14 0 M15 3l2-2 M9 3L7 1','Bạn là dân. Bị Sói cắn thì hóa Sói, bị Ma Cà Rồng cắn thì hóa Ma Cà Rồng từ đêm sau.','A villager. Bitten by wolves you become a wolf; bitten by vampires you become a vampire.'],
   'nhan-ban': ['Nhân Bản','Doppelgänger','X','M3 3h12v12H3z M9 9h12v12H9z','Đêm đầu chọn một người. Khi người đó chết, bạn nhận luôn vai của họ.','Night 1, pick a player. When they die, you take their role.'],
   'say-ruou': ['Say Rượu','Drunk','X','M10 2h4v4l2 3v12H8V9l2-3z M8 13h8','Hai ngày đầu bạn là Dân Thường. Đêm thứ 3, Quản trò đưa bạn vai thật.','A Villager for two days. On night 3, the narrator gives your real role.'],
   'tien-tri': ['Tiên Tri','Seer','T','M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z M12 9a3 3 0 1 0 0 6 3 3 0 1 0 0-6z','Mỗi đêm chỉ một người, Quản trò cho biết người đó có phải Sói không.','Each night point at a player and learn if they are a wolf.'],
@@ -173,10 +179,12 @@ const ROLES = {
   'chu-quan': ['Chủ Quán Cà Phê','Café Owner','T','M4 8h13v7a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5z M17 10h2a2 2 0 0 1 0 4h-2 M8 2v3 M12 2v3','Mỗi đêm mời một người ly cà phê sữa đá: họ thức trắng và mất chức năng đêm đó.','Each night serve one player iced coffee: they lose their power tonight.'],
   'dan-thuong': ['Dân Thường','Villager','T','M3 11l9-8 9 8 M5 9v12h14V9 M10 21v-6h4v6','Không có chức năng ban đêm. Ban ngày tìm ra Sói và treo cổ chúng.','No night power. By day, find the wolves and lynch them.']
 };
-const TEAMS = { W:['Phe Sói','Wolf',C.W], S:['Phe riêng','Solo',C.S], X:['Đổi phe','Swap',C.X], T:['Phe Làng','Village',C.T] };
+const TEAMS = { W:['Phe Sói','Wolf',C.W], V:['Ma Cà Rồng','Vampire',C.V], S:['Phe riêng','Solo',C.S], X:['Đổi phe','Swap',C.X], T:['Phe Làng','Village',C.T] };
+const GROUPS = ['W','V','S','X','T'];
 // số lá tối đa trong bộ thẻ in (app vẫn cho chọn nhiều hơn)
 const DECK_MAX = { 'soi':6, 'sinh-doi':2, 'dan-thuong':10 };
-const WOLF_PACK = ['soi','soi-con','soi-tuyet','soi-an-chay','soi-co-don'];
+const WOLF_PACK = ['soi','soi-con','soi-tuyet','soi-an-chay','soi-co-don','nanh-soi'];
+const VAMPS = ['ma-ca-rong'];
 // cờ trạng thái riêng của từng vai (quản trò tick)
 const ROLE_FLAGS = {
   'phu-thuy':['Đã dùng bình cứu','Đã dùng bình độc'],
@@ -184,9 +192,9 @@ const ROLE_FLAGS = {
   'tham-tu':['Đã soi'],
   'ke-pha-roi':['Đã dùng'],
   'hoang-tu':['Đã được tha'],
-  'ke-bi-nguyen-rua':['Đã hóa Sói'],
   'tien-tri-tap-su':['Đã thành Tiên Tri'],
-  'say-ruou':['Đã nhận vai thật']
+  'say-ruou':['Đã nhận vai thật'],
+  'ke-bi-nguyen-rua':['Đã hóa Sói','Đã hóa Ma Cà Rồng']
 };
 const NOTE_HINT = { 'soi-tuyet':'Bạn đồng hành là…', 'nhan-ban':'Sao chép ai…', 'say-ruou':'Vai thật là…', 'du-con':'2 mục tiêu…', 'truong-giao-phai':'Đã chiêu mộ…' };
 // thứ tự gọi đêm (say = câu quản trò đọc)
@@ -237,11 +245,13 @@ const ROLE_DETAIL = {
   'soi-an-chay': { call:'Mỗi đêm, cùng bầy Sói.', narr:'Nếu chỉ còn Sói Ăn Chay là Sói, gọi dậy nhưng không được cắn ai.', tip:'Bạn là Sói nhưng không thể tự mình kết thúc ván: cần đồng bọn sống.' },
   'phap-su-soi': { call:'Mỗi đêm, thức riêng (không thức cùng bầy Sói).', narr:'Gật nếu người được chỉ là Tiên Tri. Sói không biết Pháp Sư là ai; Tiên Tri soi Pháp Sư thấy không phải Sói.', tip:'Tìm ra Tiên Tri rồi khéo léo hướng cả làng treo cổ họ.' },
   'ke-phan-boi': { call:'Chỉ đêm đầu, mở mắt xem ai là Sói.', narr:'Sói giơ ngón cái khi Kẻ Phản Bội mở mắt. Sói không biết Kẻ Phản Bội. Tiên Tri soi thấy là dân. Bạn thắng cùng phe Sói.', tip:'Bạn có thể nhận là Tiên Tri hay vai quan trọng để làm rối dân làng và che cho Sói.' },
+  'nanh-soi': { call:'Mỗi đêm, cùng bầy Sói.', narr:'Khi nạn nhân của bầy là người ngồi gần Nanh Sói nhất, sáng ra nhắc Nanh Sói gõ leng keng (gõ ly hoặc chìa khóa) trước khi báo người chết.', tip:'Tiếng leng keng làm lộ hướng của bạn: cố để bầy cắn người ngồi xa.' },
+  'ma-ca-rong': { call:'Mỗi đêm, cùng các Ma Cà Rồng, sau bầy Sói.', narr:'Ma Cà Rồng chọn một nạn nhân; không báo vào buổi sáng mà người đó chết vào lúc chạng vạng (cuối ngày, trước khi trời tối). Sói không giết được Ma Cà Rồng. Tổng số Sói + Ma Cà Rồng nên gần bằng số Sói bình thường.', tip:'Phe Ma Cà Rồng phải loại cả Sói lẫn dân làng mới thắng: để hai phe kia nghi nhau.' },
   'soi-co-don': { call:'Mỗi đêm, thức và cắn cùng bầy Sói.', narr:'Sói Cô Đơn không thắng cùng phe Sói; chỉ thắng khi là người cuối cùng còn sống.', tip:'Giúp bầy Sói lúc đầu, rồi tìm cách để chính đồng bọn bị treo cổ.' },
   'chan-doi': { call:'Không được gọi ban đêm.', narr:'Bị dân làng treo cổ là thắng ngay, ván kết thúc. Bị Sói cắn chết thì thua.', tip:'Hành động khả nghi vừa đủ để bị treo, nhưng đừng lộ là cố tình.' },
   'du-con': { call:'Đêm đầu chọn 2 người.', narr:'Ghi 2 mục tiêu. Du Côn thắng (cùng phe thắng khác) nếu cả 2 mục tiêu chết và Du Côn còn sống khi ván kết thúc.', tip:'Lặng lẽ đẩy nghi ngờ về phía 2 mục tiêu.' },
   'truong-giao-phai': { call:'Mỗi đêm.', narr:'Ghi người được chiêu mộ (họ không được báo). Trưởng Giáo Phái thắng khi mọi người còn sống đều đã được chiêu mộ.', tip:'Giữ mình sống lâu nhất có thể và chiêu mộ người ít bị nghi.' },
-  'ke-bi-nguyen-rua': { call:'Mỗi đêm, sau lượt Sói, để biết đã hóa Sói chưa.', narr:'Bị Sói cắn thì không chết mà hóa Sói, từ đêm sau thức cùng bầy Sói. Tick "Đã hóa Sói". Trước khi hóa, Tiên Tri soi thấy là dân.', tip:'Trước khi hóa Sói bạn là dân: chơi hết mình cho phe Làng.' },
+  'ke-bi-nguyen-rua': { call:'Mỗi đêm, sau lượt Sói, để biết đã hóa Sói chưa.', narr:'Bị Ma Cà Rồng cắn thì hóa Ma Cà Rồng tương tự. Bị Sói cắn thì không chết mà hóa Sói, từ đêm sau thức cùng bầy Sói. Tick "Đã hóa Sói". Trước khi hóa, Tiên Tri soi thấy là dân.', tip:'Trước khi hóa Sói bạn là dân: chơi hết mình cho phe Làng.' },
   'nhan-ban': { call:'Đêm đầu chọn người sao chép.', narr:'Ghi người được sao chép. Khi người đó chết, chạm vai Nhân Bản, cho xem vai mới (nói nhỏ hoặc chỉ thẻ). Trước đó Nhân Bản là dân.', tip:'Chọn người bạn đoán có vai mạnh.' },
   'say-ruou': { call:'Không được gọi đến đêm 3.', narr:'Khi chia bài, chọn trước một vai thật cho Say Rượu và ghi vào ô ghi chú. Đêm 3 chạm vai, cho họ biết vai thật.', tip:'Hai ngày đầu cứ chơi như Dân Thường.' },
   'tien-tri': { call:'Mỗi đêm.', narr:'Gật = Sói, lắc = không phải Sói. Người Hóa Sói hiện là Sói; Kẻ Phản Bội và Pháp Sư Sói hiện là không phải Sói.', tip:'Đừng lộ diện quá sớm, Sói sẽ cắn bạn. Ghi nhớ kết quả và công bố khi cần cứu làng.' },
@@ -276,15 +286,18 @@ const RULES = [
   ['Ban đêm · Night', ['Quản trò nói "Cả làng nhắm mắt". Ai cũng nhắm mắt, cúi đầu, giữ im lặng.','Quản trò gọi từng vai theo thứ tự (tab Đêm/Ngày). Vai được gọi mở mắt, ra hiệu bằng tay, không nói.','Quản trò gọi cả vai đã chết hoặc không có trong ván, đợi vài giây như thường để không ai đoán được.']],
   ['Ban ngày · Day', ['Cả làng mở mắt. Quản trò báo ai đã chết đêm qua (không nói vai).','Mọi người còn sống thảo luận, tố cáo, bào chữa. Ai cũng có thể nói dối về vai của mình.','Đề cử người bị nghi; người đó nói một câu bào chữa; cả làng giơ tay. Quá nửa số người còn sống đồng ý thì người đó bị treo cổ. Hòa hoặc thiếu phiếu thì không ai chết.','Sau đó trời tối, sang đêm mới.']],
   ['Người đã chết · The dead', ['Điện thoại báo "Bạn đã chết". Người chết không được nói, không ra hiệu, không bỏ phiếu đến hết ván.','Không lật bài người chết, trừ khi cả bàn đồng ý chơi kiểu lật bài.']],
-  ['Điều kiện thắng · Winning', ['Phe Làng: không còn Sói nào.','Phe Sói: số Sói bằng hoặc hơn số người còn lại.','Sói Cô Đơn: là người cuối cùng còn sống. Chán Đời: bị dân làng treo cổ. Du Côn: 2 mục tiêu đều chết, mình còn sống. Trưởng Giáo Phái: mọi người còn sống đều vào giáo phái.','Cặp đôi khác phe: chỉ còn lại hai người họ.']],
+  ['Điều kiện thắng · Winning', ['Phe Làng: không còn Sói nào.','Phe Sói: số Sói bằng hoặc hơn số người còn lại.','Sói Cô Đơn: là người cuối cùng còn sống. Chán Đời: bị dân làng treo cổ. Du Côn: 2 mục tiêu đều chết, mình còn sống. Trưởng Giáo Phái: mọi người còn sống đều vào giáo phái.','Cặp đôi khác phe: chỉ còn lại hai người họ.','Ma Cà Rồng (nếu có): phải loại hết cả Sói lẫn dân làng; Sói cũng phải loại cả Ma Cà Rồng mới thắng.']],
   ['Luật cho người chơi · Player etiquette', ['Không mở mắt khi chưa được gọi. Không cho người khác xem điện thoại.','Không thề thốt, không chụp màn hình thẻ bài.','Khi nhắm mắt, giữ tay yên để không gây tiếng động lộ vai.']],
+  ['Ma Cà Rồng (tùy chọn) · Vampires', ['Ma Cà Rồng là phe thứ ba. Mỗi đêm chọn một nạn nhân, nhưng người đó chỉ chết vào lúc chạng vạng hôm sau, không báo vào buổi sáng.','Sói không giết được Ma Cà Rồng. Kẻ Bị Nguyền Rủa bị Ma Cà Rồng cắn thì hóa Ma Cà Rồng.','Khi có Ma Cà Rồng, tổng số Sói + Ma Cà Rồng nên gần bằng số Sói bình thường.']],
+  ['Mề Đay (tùy chọn) · Amulet', ['Mề Đay bảo vệ người giữ khỏi bị treo cổ, bị Sói cắn hay bị giết cách khác.','Quản trò chọn người giữ đầu tiên (không nên là Sói, và không nói cho ai biết). Vai nào cũng giữ được.','Mỗi đêm, người giữ được gọi cuối cùng và chỉ người nhận Mề Đay. Chuyền lại cho người từng giữ, hoặc không chọn ai, thì Mề Đay vỡ mãi mãi.']],
+  ['Luật bốc thăm mỗi ngày (tùy chọn) · Daily rule', ['Đầu mỗi ngày quản trò có thể bấm Bốc thăm để đổi luật hôm đó: treo cổ ngay không bỏ phiếu, treo cổ 2 lần, không thảo luận, hoặc đêm đó Sói cắn chỉ làm mất chức năng thay vì giết.']],
   ['Mẹo cho quản trò · Narrator tips', ['Đọc chậm, đều giọng, chờ cùng một khoảng thời gian cho mọi vai.','Ghi lại mọi thứ ở ô ghi chú đêm: Sói cắn ai, Bảo Vệ giữ ai, Phù Thủy cứu ai.','Xử lý chết theo đúng thứ tự: cắn → bảo vệ → cứu → độc. Sau đó kiểm tra cặp đôi, Thợ Săn, Sói Tuyệt, Nhân Bản.','Bàn 50 người: đặt giờ thảo luận 3–5 phút mỗi ngày để ván không quá dài.']]
 ];
 
 /* =============== TIẾNG ANH =============== */
 const ROLE_FLAGS_EN = {
   'phu-thuy':['Heal used','Poison used'], 'thay-tu':['Protection used'], 'tham-tu':['Investigated'], 'ke-pha-roi':['Used'],
-  'hoang-tu':['Already spared'], 'ke-bi-nguyen-rua':['Turned wolf'], 'tien-tri-tap-su':['Became Seer'], 'say-ruou':['Got real role']
+  'hoang-tu':['Already spared'], 'tien-tri-tap-su':['Became Seer'], 'say-ruou':['Got real role'], 'ke-bi-nguyen-rua':['Turned wolf','Turned vampire']
 };
 const NOTE_HINT_EN = { 'soi-tuyet':'Companion is…', 'nhan-ban':'Copying…', 'say-ruou':'Real role is…', 'du-con':'2 targets…', 'truong-giao-phai':'Recruited…' };
 const NIGHT_SAY_EN = [
@@ -326,6 +339,28 @@ const DAY_SAY_EN = [
   'Hold one more lynch vote today.',
   'The Tanner wins the moment he is lynched. No wolves left: the village wins. Wolves equal the rest: the wolves win.'
 ];
+NIGHT.forEach((s,i)=>{ s.sayEn = NIGHT_SAY_EN[i]; });
+DAY.forEach((s,i)=>{ s.sayEn = DAY_SAY_EN[i]; });
+// bổ sung theo luật Ultimate Werewolf Deluxe: Ma Cà Rồng, Mề Đay, chạng vạng
+NIGHT.splice(NIGHT.findIndex(s=>s.roles && s.roles.includes('ke-bi-nguyen-rua')), 0,
+  { roles:VAMPS, vi:'Ma Cà Rồng chọn nạn nhân', en:'Vampires pick a victim',
+    say:'"Ma Cà Rồng mở mắt, chọn một nạn nhân." Ghi vào ghi chú đêm; KHÔNG báo vào sáng mai, người đó chết lúc chạng vạng. "Ma Cà Rồng nhắm mắt."',
+    sayEn:'"Vampires, open your eyes and pick a victim." Write it in the night note; do NOT announce it in the morning, the victim dies at dusk. "Vampires, close your eyes."' });
+NIGHT.splice(NIGHT.length-1, 0,
+  { amulet:true, vi:'Người giữ Mề Đay chuyền Mề Đay', en:'Amulet holder passes the amulet',
+    say:'Chạm vai người giữ Mề Đay: "Người giữ Mề Đay mở mắt, chỉ người sẽ nhận Mề Đay." Chuyển cho người từng giữ, hoặc không chọn ai, thì Mề Đay vỡ mãi mãi. Tick "Giữ Mề Đay" cho người mới ở tab Ván.',
+    sayEn:'Tap the amulet holder: "Amulet holder, open your eyes and point at who gets the amulet." Passing it to a former holder, or to nobody, destroys it for good. Tick "Holds amulet" for the new holder in the Game tab.' });
+DAY.splice(DAY.length-1, 0,
+  { roles:VAMPS, vi:'Chạng vạng: nạn nhân của Ma Cà Rồng chết', en:'Dusk: the vampire victim dies',
+    say:'Cuối ngày, trước khi trời tối: "Chạng vạng buông xuống… [tên] đã chết." Bấm Loại người đó.',
+    sayEn:'At the end of the day, before night: "Dusk falls… [name] has died." Mark them Out.' });
+const DAILY_RULES = [
+  ['Bình thường','Normal day'],
+  ['Treo cổ ngay: người đầu tiên bị đề cử và có người ủng hộ bị treo, không bỏ phiếu','Instant lynch: the first nominee who gets a second is lynched, no vote'],
+  ['Hai lần treo cổ hôm nay','Two lynches today'],
+  ['Không thảo luận: đề cử rồi bỏ phiếu ngay','No discussion: nominate and vote straight away'],
+  ['Đêm nay Sói cắn chỉ làm mất chức năng, không giết','Tonight the wolf bite removes powers instead of killing']
+];
 const ROLE_DETAIL_EN = {
   'soi': { call:'Every night, with the pack.', narr:'On night 1 the pack meets, then picks a victim. Wolves must agree; no agreement means no kill that night.', tip:'Act like a villager by day. Do not defend your pack too openly; lightly accusing another wolf can earn trust.' },
   'soi-con': { call:'Every night, with the pack.', narr:'When the Wolf Cub dies, let the pack pick 2 victims the next night.', tip:'Your death gives the pack double revenge, so being suspected can pay off.' },
@@ -333,11 +368,13 @@ const ROLE_DETAIL_EN = {
   'soi-an-chay': { call:'Every night, with the pack.', narr:'If the Fruit Brute is the only wolf left, wake them but they cannot kill.', tip:'You are a wolf but cannot finish the game alone: you need your pack alive.' },
   'phap-su-soi': { call:'Every night, alone (not with the pack).', narr:'Nod if the player pointed at is the Seer. Wolves do not know the Sorceress; the Seer sees her as not a wolf.', tip:'Find the Seer, then steer the village into lynching them.' },
   'ke-phan-boi': { call:'Night 1 only, to see the wolves.', narr:'Wolves raise a thumb while the Minion looks. Wolves do not know the Minion. The Seer sees a villager. You win with the wolves.', tip:'Claim to be the Seer or another key role to confuse the village and cover the wolves.' },
+  'nanh-soi': { call:'Every night, with the pack.', narr:'When the pack victim is the player sitting nearest the Fang Face, remind them in the morning to make a clinking sound (glass or keys) before you announce the death.', tip:'The clink points toward you: push the pack to bite players far away.' },
+  'ma-ca-rong': { call:'Every night, with the vampires, after the wolves.', narr:'The vampires pick a victim who is not announced in the morning but dies at dusk (end of the day, before night). Wolves cannot kill vampires. Keep wolves + vampires close to the usual wolf count.', tip:'Vampires must eliminate both the wolves and the village to win: let the other two sides suspect each other.' },
   'soi-co-don': { call:'Every night, wakes and kills with the pack.', narr:'The Lone Wolf does not win with the wolves; only as the last player alive.', tip:'Help the pack early, then get your own pack lynched.' },
   'chan-doi': { call:'Never called at night.', narr:'If lynched by the village, the Tanner wins at once and the game ends. Killed by wolves: loses.', tip:'Act just suspicious enough to be lynched, without looking like you are trying.' },
   'du-con': { call:'Night 1, picks 2 players.', narr:'Write down the 2 targets. The Hoodlum wins (alongside any other winner) if both targets die and the Hoodlum is alive at the end.', tip:'Quietly push suspicion onto your 2 targets.' },
   'truong-giao-phai': { call:'Every night.', narr:'Write down each recruit (they are not told). The Cult Leader wins when every living player has been recruited.', tip:'Stay alive as long as possible and recruit people nobody suspects.' },
-  'ke-bi-nguyen-rua': { call:'Every night after the wolves, to learn whether they turned.', narr:'If bitten by wolves, they do not die but turn into a wolf and wake with the pack from the next night. Tick "Turned wolf". Before that, the Seer sees a villager.', tip:'Until you turn, you are a villager: play hard for the village.' },
+  'ke-bi-nguyen-rua': { call:'Every night after the wolves, to learn whether they turned.', narr:'Bitten by vampires, they turn into a vampire the same way. If bitten by wolves, they do not die but turn into a wolf and wake with the pack from the next night. Tick "Turned wolf". Before that, the Seer sees a villager.', tip:'Until you turn, you are a villager: play hard for the village.' },
   'nhan-ban': { call:'Night 1, picks a player to copy.', narr:'Write down the copied player. When that player dies, tap the Doppelgänger and show the new role. Until then they are a villager.', tip:'Pick someone you think has a strong role.' },
   'say-ruou': { call:'Not called until night 3.', narr:'When dealing, choose a real role for the Drunk and write it in their note. On night 3, tap them and show the real role.', tip:'Play as a plain Villager for the first two days.' },
   'tien-tri': { call:'Every night.', narr:'Nod = wolf, shake = not a wolf. The Lycan shows as a wolf; the Minion and Sorceress show as not wolves.', tip:'Do not reveal yourself too early or the wolves will kill you. Remember your results and share them when the village needs them.' },
@@ -372,8 +409,11 @@ const RULES_EN = [
   ['Night', ['The narrator says "Everyone close your eyes". Everyone closes their eyes, heads down, silent.','The narrator calls each role in order (Night/Day tab). The called role opens their eyes and signals by hand, no talking.','The narrator also calls dead or missing roles, waiting the same few seconds, so nobody can tell.']],
   ['Day', ['Everyone opens their eyes. The narrator announces who died (not their role).','Living players discuss, accuse and defend. Anyone may lie about their role.','Nominate a suspect; they say one sentence in defense; everyone raises hands. More than half of the living agree: lynched. A tie or too few votes: nobody dies.','Then night falls again.']],
   ['The dead', ['The phone shows "You are dead". The dead do not talk, signal or vote until the game ends.','Roles of the dead are not revealed unless the whole table agrees to play with reveals.']],
-  ['Winning', ['Village: no wolves left.','Wolves: wolves equal or outnumber everyone else.','Lone Wolf: last one alive. Tanner: lynched by the village. Hoodlum: both targets dead and still alive. Cult Leader: every living player joined the cult.','Lovers from different teams: they are the last two alive.']],
+  ['Winning', ['Village: no wolves left.','Wolves: wolves equal or outnumber everyone else.','Lone Wolf: last one alive. Tanner: lynched by the village. Hoodlum: both targets dead and still alive. Cult Leader: every living player joined the cult.','Lovers from different teams: they are the last two alive.','Vampires (if used): must eliminate both the wolves and the village; the wolves must also eliminate the vampires to win.']],
   ['Player etiquette', ['Do not open your eyes until called. Do not let others see your phone.','No swearing oaths, no screenshots of your card.','Keep your hands still with eyes closed so no noise gives you away.']],
+  ['Vampires (optional)', ['Vampires are a third team. Each night they pick a victim, who dies only at dusk the next day and is not announced in the morning.','Wolves cannot kill vampires. The Cursed bitten by a vampire becomes a vampire.','With vampires, keep wolves + vampires close to the usual wolf count.']],
+  ['Amulet (optional)', ['The amulet protects its holder from a lynch, a wolf bite or any other death.','The narrator secretly picks the first holder (preferably not a wolf). Any role can hold it.','Each night the holder is called last and points at the next holder. Passing it back to a former holder, or to nobody, destroys it for good.']],
+  ['Daily rule draw (optional)', ['At the start of a day the narrator may press Draw to change that day: instant lynch with no vote, two lynches, no discussion, or tonight the wolf bite removes powers instead of killing.']],
   ['Narrator tips', ['Read slowly and evenly, waiting the same time for every role.','Write everything in the night note: who the wolves bit, who the Bodyguard protected, who the Witch saved.','Resolve deaths in order: bite → protection → heal → poison. Then check lovers, Hunter, Dire Wolf, Doppelgänger.','For 50 players, time the day discussion at 3–5 minutes so the game does not drag.']]
 ];
 const ERR_EN = {
@@ -557,6 +597,7 @@ function render(){
   else if (v==='create') html = viewCreate();
   else if (v==='player') html = viewPlayer();
   else if (v==='admin') html = viewAdmin();
+  else if (v==='library') html = viewLibrary();
   el.innerHTML = langBar() + html;
   bind();
 }
@@ -583,7 +624,20 @@ function viewHome(){
       ${S.adminSess ? `<button data-act="resumeAdmin">${t('Quay lại phòng','Back to room')} ${esc(S.adminSess.pin)}</button>` : ''}
       <button class="btn-ghost" data-go="create">${t('Tạo phòng','Create room')}</button>
     </div>
+    <button data-act="openLib">${t('Thư viện lá bài','Card library')} · ${Object.keys(ROLES).length} ${t('vai','roles')}</button>
     ${MOCK ? `<p class="muted small">${t('Chế độ thử (dữ liệu giả trong trình duyệt). Mở thêm tab để giả nhiều người chơi.','Test mode (fake data in this browser). Open more tabs to fake more players.')}</p>` : ''}
+  </div>`;
+}
+function viewLibrary(){
+  const k = S.libRole;
+  const g = S.libTeam || 'all';
+  const keys = Object.keys(ROLES).filter(x => g==='all' || ROLES[x][2]===g);
+  return `<div class="wrap stack">
+    <div class="row" style="justify-content:space-between"><h2 style="font-size:22px">${t('Thư viện lá bài','Card library')}</h2><button class="btn-ghost" data-act="libBack">${t('Quay lại','Back')}</button></div>
+    <div class="muted small">${Object.keys(ROLES).length} ${t('vai. Bấm vào một lá để xem chức năng và cách chơi.','roles. Tap a card to see what it does and how to play it.')}</div>
+    <div class="chips">${[['all',t('Tất cả','All')]].concat(GROUPS.map(x=>[x,teamName(x)])).map(([x,l])=>`<button class="chip" style="min-height:40px;${g===x?'background:var(--gold);color:#111':''}" data-libteam="${x}">${esc(l)}</button>`).join('')}</div>
+    ${k ? `<div class="card stack" id="libdetail"><div style="width:min(240px,70vw);aspect-ratio:216/302;margin:0 auto;border-radius:16px;overflow:hidden;border:1px solid var(--line)">${cardFace(k)}</div>${roleDetailHtml(k,false)}</div>` : ''}
+    <div class="libgrid">${keys.map(x=>{ const R=ROLES[x]; const col=TEAMS[R[2]][2]; return `<button class="libtile ${x===k?'on':''}" data-librole="${x}" style="border-color:${x===k?col:'var(--line)'}"><span class="ico" style="border-color:${col}">${icon(R[3],col,20)}</span><span><b>${esc(roleName(x))}</b><span class="en">${esc(roleAlt(x))}</span></span></button>`; }).join('')}</div>
   </div>`;
 }
 function viewJoin(){
@@ -656,6 +710,7 @@ function viewPlayer(){
       </div>
       <div class="card stack"><div class="muted small">${t('Đã vào phòng','Joined')} (${m.count})</div>
         <div class="chips">${m.players.map(p=>`<span class="chip">${esc(p.name)}</span>`).join('')}</div></div>
+      <button data-act="openLib">${t('Thư viện lá bài','Card library')}</button>
       ${rulesBtn(t('Luật chơi & các vai','Rules & roles'))}
       ${S.showRules ? playerRules(m) : ''}
       <button class="btn-ghost" data-act="leave">${t('Rời phòng','Leave room')}</button>
@@ -673,6 +728,7 @@ function viewPlayer(){
       <div class="muted small">${t('Ngồi thành vòng tròn theo số ghế','Sit in a circle by seat number')}</div>
       <div class="seatlist">${seats.map(p=>`<div class="${p.seat===m.seat?'me':''} ${p.alive===false?'x':''}"><b>${p.seat}</b> · ${esc(p.name)}</div>`).join('')}</div>
     </div>
+    <button data-act="openLib">${t('Thư viện lá bài','Card library')}</button>
     ${rulesBtn(t('Luật chơi & cách chơi vai của bạn','Rules & how to play your role'))}
     ${S.showRules ? `<p class="muted small" style="margin:0">${t('Chỉ đọc khi không ai nhìn màn hình của bạn.','Only read this when nobody can see your screen.')}</p>${playerRules(m)}` : ''}
   </div>`;
@@ -734,15 +790,16 @@ function adminRoles(r){
     const d = r.deck||{};
     return `<div class="card stack"><div class="disp" style="font-size:18px">${t('Ván','Game')} ${r.round} ${t('đang chơi','in progress')}</div>
       <div class="muted">${t('Bộ vai đã chia:','Roles dealt:')}</div>
-      <div class="chips">${Object.entries(d).map(([k,c])=>`<span class="chip" style="border:1px solid ${roleColor(k)}">${esc(roleName(k))}${c>1?' ×'+c:''}</span>`).join('')}</div>
+      <div class="chips">${d._amulet?`<span class="chip" style="border:1px solid var(--gold)">${t('Mề Đay','Amulet')}</span>`:''}${Object.entries(d).filter(([k])=>k[0]!=='_').map(([k,c])=>`<span class="chip" style="border:1px solid ${roleColor(k)}">${esc(roleName(k))}${c>1?' ×'+c:''}</span>`).join('')}</div>
       <button class="btn-ghost" data-act="newGame">${t('Ván mới (giữ người chơi, chia lại)','New game (keep players, deal again)')}</button></div>`;
   }
   const d = S.deck; const total = deckTotal(d);
   return `<div class="card stack">
       <div class="row" style="justify-content:space-between"><div class="disp" style="font-size:18px">${t('Chọn vai cho','Roles for')} ${n} ${t('người','players')}</div><button data-act="suggest" ${n<3?'disabled':''}>${t('Gợi ý','Suggest')}</button></div>
       <div class="muted small">${t('Gợi ý dựa trên bộ thẻ in và số người đã vào. Bấm − / + để chỉnh.','Suggested from the printed deck and the number of players. Use − / + to adjust.')}</div>
+      <label class="flag" style="align-self:flex-start"><input type="checkbox" data-act-check="amulet" ${S.amulet?'checked':''}>${t('Dùng Mề Đay (tùy chọn)','Use the Amulet (optional)')}</label>
     </div>
-    ${['W','S','X','T'].map(g=>`<div class="card"><div class="grp-title" style="color:${TEAMS[g][2]}">${teamName(g)}</div>
+    ${GROUPS.map(g=>`<div class="card"><div class="grp-title" style="color:${TEAMS[g][2]}">${teamName(g)}</div>
       ${Object.keys(ROLES).filter(k=>ROLES[k][2]===g).map(k=>{ const c=d[k]||0; const R=ROLES[k]; return `<div class="rp">
         <div class="ico" style="border-color:${TEAMS[g][2]}">${icon(R[3],TEAMS[g][2],20)}</div>
         <div class="nm"><b>${esc(roleName(k))} <span class="en">${esc(roleAlt(k))}</span></b><span class="muted small">${esc(LANG==='en'?R[5]:R[4])}</span></div>
@@ -754,7 +811,7 @@ function adminRoles(r){
     </div></div>`;
 }
 function teamCount(r){
-  const c = { W:0, S:0, X:0, T:0 };
+  const c = { W:0, V:0, S:0, X:0, T:0 };
   r.players.filter(p=>p.alive).forEach(p=>{ c[(ROLES[p.role]||ROLES['dan-thuong'])[2]]++; });
   return c;
 }
@@ -764,18 +821,19 @@ function adminGame(r){
   const ps = r.players.slice().sort((a,b)=>a.seat-b.seat);
   return `<div class="card stack" style="gap:8px">
       <div class="muted small">${t('Còn sống','Alive')}</div>
-      <div class="sum">${['W','S','X','T'].map(g=>`<span class="pill" style="background:${TEAMS[g][2]}">${teamName(g)}: ${c[g]}</span>`).join('')}</div>
+      <div class="sum">${GROUPS.map(g=>`<span class="pill" style="background:${TEAMS[g][2]}">${teamName(g)}: ${c[g]}</span>`).join('')}</div>
     </div>
     <div class="card">
       ${ps.map(p=>{ const R = ROLES[p.role]||ROLES['dan-thuong']; const col = TEAMS[R[2]][2]; const f = L.flags[p.id]||{}; const rf = (LANG==='en'?ROLE_FLAGS_EN:ROLE_FLAGS)[p.role]||[];
         const hint = (LANG==='en'?NOTE_HINT_EN:NOTE_HINT)[p.role] || t('Ghi chú…','Note…');
         return `<div class="pl ${p.alive?'':'dead'}">
           <div class="seat">${p.seat}</div>
-          <div style="min-width:0"><div class="pname" style="font-weight:700">${esc(p.name)}${f.lover?' <span style="color:#ff8fb0">♥</span>':''}</div>
+          <div style="min-width:0"><div class="pname" style="font-weight:700">${esc(p.name)}${f.lover?' <span style="color:#ff8fb0">♥</span>':''}${f.amulet?' <span style="color:var(--gold)">◈</span>':''}</div>
             <div class="row" style="gap:6px"><span style="display:inline-flex">${icon(R[3],col,18)}</span><span style="color:${col};font-weight:600">${esc(roleName(p.role))}</span><span class="en">${esc(roleAlt(p.role))}</span></div></div>
           <button class="${p.alive?'btn-danger':''}" data-alive="${esc(p.id)}" data-v="${p.alive?0:1}">${p.alive?t('Loại','Out'):t('Hồi sinh','Revive')}</button>
           <div class="flags">
             <label class="flag"><input type="checkbox" data-flag="${esc(p.id)}" data-k="lover" ${f.lover?'checked':''}>♥ ${t('Cặp đôi','Lover')}</label>
+            ${r.deck && r.deck._amulet ? `<label class="flag"><input type="checkbox" data-flag="${esc(p.id)}" data-k="amulet" ${f.amulet?'checked':''}>${t('Giữ Mề Đay','Holds amulet')}</label>` : ''}
             ${rf.map((x,i)=>`<label class="flag"><input type="checkbox" data-flag="${esc(p.id)}" data-k="f${i}" ${f['f'+i]?'checked':''}>${esc(x)}</label>`).join('')}
             <input class="note" data-note="${esc(p.id)}" placeholder="${esc(hint)}" value="${esc(f.note||'')}" maxlength="80">
           </div>
@@ -796,11 +854,11 @@ function rulesHtml(forNarrator){
   return list.filter((x,i)=>forNarrator || i < list.length-1).map(([tt,items],i)=>`<details class="rule" ${i<2&&!forNarrator?'open':''}><summary>${esc(tt)}</summary><ul>${items.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></details>`).join('');
 }
 function allRolesHtml(withNarr){
-  return ['W','S','X','T'].map(g=>{ const ks = Object.keys(ROLES).filter(k=>ROLES[k][2]===g);
+  return GROUPS.map(g=>{ const ks = Object.keys(ROLES).filter(k=>ROLES[k][2]===g);
     return `<details class="rule"><summary><span style="color:${TEAMS[g][2]}">${teamName(g)}</span>&nbsp;<span class="en">· ${ks.length}</span></summary>${ks.map(k=>roleDetailHtml(k, withNarr)).join('')}</details>`; }).join('');
 }
-const nightSay = s => LANG==='en' ? NIGHT_SAY_EN[NIGHT.indexOf(s)] : s.say;
-const daySay = s => LANG==='en' ? DAY_SAY_EN[DAY.indexOf(s)] : s.say;
+const nightSay = s => LANG==='en' ? s.sayEn : s.say;
+const daySay = nightSay;
 const stepTitle = s => LANG==='en' ? s.en : s.vi;
 function adminRules(r){
   const inPlay = r.status==='playing' ? [...new Set(r.players.map(p=>p.role))] : null;
@@ -825,7 +883,8 @@ function holders(r, roles){ return r.players.filter(p=>roles.includes(p.role)); 
 function adminNight(r){
   if (r.status!=='playing') return `<div class="card muted">${t('Chưa chia bài.','Not dealt yet.')}</div>`;
   const L = S.local; const night = L.night;
-  const steps = NIGHT.filter(s => (s.first ? night===1 : true) && (!s.notFirst || night>1) && (!s.nightEq || night===s.nightEq))
+  const amulet = !!(r.deck && r.deck._amulet);
+  const steps = NIGHT.filter(s => (s.first ? night===1 : true) && (!s.notFirst || night>1) && (!s.nightEq || night===s.nightEq) && (!s.amulet || amulet))
     .map(s=>({ s, i:NIGHT.indexOf(s), hs: s.roles ? holders(r, s.roles) : null })).filter(x=>!x.hs || x.hs.length);
   const dsteps = DAY.map((s,i)=>({ s, i, hs: s.roles ? holders(r, s.roles) : null })).filter(x=>!x.hs || x.hs.length);
   const ck = L.checks['n'+night] || {}; const dk = L.checks['d'+night] || {};
@@ -842,6 +901,7 @@ function adminNight(r){
       <div style="margin-top:12px"><label for="nnote">${t('Ghi chú đêm','Night note')} ${night} ${t('(Sói cắn ai, Bảo Vệ giữ ai…)','(who the wolves bit, who was protected…)')}</label><textarea id="nnote" rows="3" data-nnote="${night}">${esc(L.notes['n'+night]||'')}</textarea></div>
     </div>
     <div class="card"><div class="grp-title">${t('Ban ngày','Day')} ${night}</div>
+      <div class="row" style="justify-content:space-between;margin-bottom:6px"><div class="small">${L.notes['rule'+night]!=null ? `<b>${t('Luật hôm nay:','Today:')}</b> ${esc(DAILY_RULES[L.notes['rule'+night]][LANG==='en'?1:0])}` : `<span class="muted">${t('Luật bốc thăm mỗi ngày (tùy chọn)','Daily rule draw (optional)')}</span>`}</div><button data-act="drawRule">${t('Bốc thăm','Draw')}</button></div>
       ${dsteps.map(({s,i,hs})=>`<label class="ck ${dk[i]?'done':''}"><input type="checkbox" data-ck="d${night}" data-i="${i}" ${dk[i]?'checked':''}>
         <div><div class="ckt">${esc(stepTitle(s))}</div>${hs?`<div class="who">${who(hs)}</div>`:''}<div class="say">${esc(daySay(s)||'')}</div></div></label>`).join('')}
       <div style="margin-top:12px"><label for="dnote">${t('Ghi chú ngày','Day note')} ${night}</label><textarea id="dnote" rows="2" data-nnote="d${night}">${esc(L.notes['nd'+night]||'')}</textarea></div>
@@ -882,6 +942,9 @@ function bind(){
   el.querySelectorAll('[data-ck]').forEach(i=>i.onchange=()=>{ const g = S.local.checks[i.dataset.ck] = S.local.checks[i.dataset.ck]||{}; g[i.dataset.i]=i.checked; markDirty(); i.closest('.ck').classList.toggle('done', i.checked); });
   el.querySelectorAll('[data-nnote]').forEach(t=>t.oninput=()=>{ S.local.notes['n'+t.dataset.nnote]=t.value; markDirty(); });
   el.querySelectorAll('[data-act]').forEach(b=>b.onclick=()=>actions[b.dataset.act]());
+  el.querySelectorAll('[data-librole]').forEach(b=>b.onclick=()=>{ S.libRole=b.dataset.librole; render(); const d=$('#libdetail'); if (d) d.scrollIntoView({block:'start'}); });
+  el.querySelectorAll('[data-libteam]').forEach(b=>b.onclick=()=>{ S.libTeam=b.dataset.libteam; render(); });
+  el.querySelectorAll('[data-act-check=amulet]').forEach(i=>i.onchange=()=>{ S.amulet=i.checked; });
   const jf = $('#joinForm'); if (jf) jf.onsubmit = async e => { e.preventDefault(); await doJoin($('#jpin').value, $('#jname').value); };
   const cf = $('#createForm'); if (cf) cf.onsubmit = async e => { e.preventDefault(); await doCreate($('#cpin').value); };
   const fz = $('#flipzone');
@@ -895,11 +958,14 @@ function bind(){
 }
 const actions = {
   resumeAdmin(){ go('admin'); },
+  openLib(){ S.libFrom = S.view; S.libRole = null; clearTimeout(pollTimer); S.view='library'; render(); window.scrollTo(0,0); },
+  libBack(){ go(S.libFrom || 'home'); },
   toggleRules(){ S.showRules = !S.showRules; render(); },
   suggest(){ S.deck = suggest(S.room.players.length); render(); },
-  async deal(){ const roles = deckList(S.deck); if (await adminAct('deal',{roles, deck:S.deck})){ S.tab='game'; render(); toast(t('Đã chia bài','Cards dealt')); } },
+  async deal(){ const roles = deckList(S.deck); const deck = Object.assign({}, S.deck, S.amulet ? { _amulet:1 } : {}); if (await adminAct('deal',{roles, deck})){ S.tab='game'; render(); toast(t('Đã chia bài','Cards dealt')); } },
   async newGame(){ if (await adminAct('newGame')){ S.tab='roles'; S.deck = suggest(S.room.players.length); render(); } },
   async endRoom(){ if (S.confirmKick!=='__end'){ S.confirmKick='__end'; render(); return; } S.confirmKick=null; if (await adminAct('end')){ store.del('masoi-admin'); S.adminSess=null; S.room=null; go('home'); } },
+  drawRule(){ S.local.notes['rule'+S.local.night] = Math.floor(Math.random()*DAILY_RULES.length); markDirty(); render(); },
   nightNext(){ S.local.night++; markDirty(); render(); window.scrollTo(0,0); },
   nightPrev(){ S.local.night=Math.max(1,S.local.night-1); markDirty(); render(); },
   async leave(){ await api('leave', S.player); store.del('masoi-player'); S.player=null; S.me=null; go('home'); }
