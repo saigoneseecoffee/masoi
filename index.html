@@ -128,7 +128,7 @@ details.rule li{margin:6px 0}
 const CONFIG = {
   API_URL: 'https://script.google.com/macros/s/AKfycbz2Eze_PgY8JAtq8wBnFxebLU8Ad1YSflTHeXGRkrS78mpaD5oKpxp64UkC397khBt2/exec',
   POLL_PLAYER_LOBBY: 5000,
-  POLL_PLAYER_GAME: 8000,
+  POLL_PLAYER_GAME: 4000,
   POLL_ADMIN: 3000,
   SAVE_DEBOUNCE: 900
 };
@@ -302,7 +302,7 @@ const ROLE_DETAIL = {
 const RULES = [
   ['Mục tiêu · Goal', ['Phe Làng tìm và treo cổ hết Sói. Phe Sói âm thầm giết dân đến khi Sói bằng số dân còn lại. Một số vai phe riêng có cách thắng riêng.']],
   ['Chuẩn bị · Setup', ['Quản trò tạo phòng, đọc mã PIN. Mọi người quét mã QR, nhập PIN và tên.','Quản trò chọn bộ vai (bấm Gợi ý) rồi Chia bài. Mỗi điện thoại nhận một vai bí mật và một số ghế.','Mọi người ngồi thành vòng tròn theo số ghế. Giữ ngón tay lên thẻ để xem vai, không cho ai xem.','Luôn có Tiên Tri và ít nhất 1 Sói. Quản trò không tính là người chơi.']],
-  ['Ban đêm · Night', ['Quản trò nói "Cả làng nhắm mắt". Ai cũng nhắm mắt, cúi đầu, giữ im lặng.','Quản trò gọi từng vai theo thứ tự (tab Đêm/Ngày). Vai được gọi mở mắt, ra hiệu bằng tay, không nói.','Quản trò gọi cả vai đã chết hoặc không có trong ván, đợi vài giây như thường để không ai đoán được.']],
+  ['Ban đêm · Night', ['Quản trò nói "Cả làng nhắm mắt". Ai cũng nhắm mắt, cúi đầu, giữ im lặng.','Quản trò gọi từng vai theo thứ tự (tab Đêm/Ngày). Vai được gọi mở mắt, ra hiệu bằng tay, không nói.','Quản trò gọi cả vai đã chết hoặc không có trong ván, đợi vài giây như thường để không ai đoán được.','Lượt Sói trên điện thoại: quản trò bấm Mở lượt Sói, mỗi con Sói chạm vào tên người muốn cắn. Cắn chỉ thành công khi đủ tỉ lệ quản trò chọn (quá bán, 2/3 bầy hoặc cả bầy) chọn cùng một người; không đủ thì đêm đó Sói không cắn được ai.']],
   ['Ban ngày · Day', ['Cả làng mở mắt. Quản trò báo ai đã chết đêm qua (không nói vai).','Mọi người còn sống thảo luận, tố cáo, bào chữa. Ai cũng có thể nói dối về vai của mình.','Đề cử người bị nghi; người đó nói một câu bào chữa; cả làng giơ tay. Quá nửa số người còn sống đồng ý thì người đó bị treo cổ. Hòa hoặc thiếu phiếu thì không ai chết.','Sau đó trời tối, sang đêm mới.']],
   ['Người đã chết · The dead', ['Điện thoại báo "Bạn đã chết". Người chết không được nói, không ra hiệu, không bỏ phiếu đến hết ván.','Không lật bài người chết, trừ khi cả bàn đồng ý chơi kiểu lật bài.']],
   ['Điều kiện thắng · Winning', ['Phe Làng: không còn Sói nào.','Phe Sói: số Sói bằng hoặc hơn số người còn lại.','Sói Cô Đơn: là người cuối cùng còn sống. Chán Đời: bị dân làng treo cổ. Du Côn: 2 mục tiêu đều chết, mình còn sống. Trưởng Giáo Phái: mọi người còn sống đều vào giáo phái.','Cặp đôi khác phe: chỉ còn lại hai người họ.','Ma Cà Rồng (nếu có): phải loại hết cả Sói lẫn dân làng; Sói cũng phải loại cả Ma Cà Rồng mới thắng.','Kẻ Quỵt Tiền: còn sống khi ván kết thúc.']],
@@ -462,7 +462,7 @@ const ROLE_DETAIL_EN = {
 const RULES_EN = [
   ['Goal', ['The village finds and lynches every wolf. The wolves secretly kill villagers until they equal the rest. Some solo roles have their own win.']],
   ['Setup', ['The narrator creates a room and reads the PIN. Everyone scans the QR code and enters the PIN and their name.','The narrator picks the roles (press Suggest) and deals. Each phone gets a secret role and a seat number.','Sit in a circle by seat number. Hold the card to see your role; never show it.','Always include the Seer and at least one wolf. The narrator is not a player.']],
-  ['Night', ['The narrator says "Everyone close your eyes". Everyone closes their eyes, heads down, silent.','The narrator calls each role in order (Night/Day tab). The called role opens their eyes and signals by hand, no talking.','The narrator also calls dead or missing roles, waiting the same few seconds, so nobody can tell.']],
+  ['Night', ['The narrator says "Everyone close your eyes". Everyone closes their eyes, heads down, silent.','The narrator calls each role in order (Night/Day tab). The called role opens their eyes and signals by hand, no talking.','The narrator also calls dead or missing roles, waiting the same few seconds, so nobody can tell.','Wolf turn on phones: the narrator presses Open wolf turn and each wolf taps the player to bite. The bite succeeds only if the share the narrator chose (majority, two thirds or the whole pack) picks the same player; otherwise no bite that night.']],
   ['Day', ['Everyone opens their eyes. The narrator announces who died (not their role).','Living players discuss, accuse and defend. Anyone may lie about their role.','Nominate a suspect; they say one sentence in defense; everyone raises hands. More than half of the living agree: lynched. A tie or too few votes: nobody dies.','Then night falls again.']],
   ['The dead', ['The phone shows "You are dead". The dead do not talk, signal or vote until the game ends.','Roles of the dead are not revealed unless the whole table agrees to play with reveals.']],
   ['Winning', ['Village: no wolves left.','Wolves: wolves equal or outnumber everyone else.','Lone Wolf: last one alive. Tanner: lynched by the village. Hoodlum: both targets dead and still alive. Cult Leader: every living player joined the cult.','Lovers from different teams: they are the last two alive.','Vampires (if used): must eliminate both the wolves and the village; the wolves must also eliminate the vampires to win.','Bill Dodger: alive when the game ends.']],
@@ -477,7 +477,7 @@ const ERR_EN = {
   BAD_PIN:'The PIN must be 4–6 digits', BAD_NAME:'Name must be 1–24 characters', PIN_TAKEN:'This PIN is in use by another room, pick another',
   NO_ROOM:'No room found with this PIN', ALREADY_STARTED:'Cards are dealt; ask the narrator to press New game to join', NAME_TAKEN:'That name is taken',
   ROOM_FULL:'The room is full', NOT_ADMIN:'This device is not the narrator', ROLE_COUNT_MISMATCH:'Number of roles must equal number of players', TOO_FEW_PLAYERS:'At least 3 players needed',
-  BUSY:'Server busy, try again', NETWORK:'Connection lost, retrying…', NOT_IN_ROOM:'You are no longer in the room', NO_API:'Server link (API_URL) not set'
+  BUSY:'Server busy, try again', NETWORK:'Connection lost, retrying…', NOT_IN_ROOM:'You are no longer in the room', NO_API:'Server link (API_URL) not set', WOLF_CLOSED:'The wolf turn is closed', NOT_WOLF:'You are not in the pack', BAD_TARGET:'Cannot pick this player', NOT_PLAYING:'Cards not dealt yet'
 };
 
 /* =============== TIỆN ÍCH =============== */
@@ -501,9 +501,27 @@ const ERR = {
   BAD_PIN:'Mã PIN phải gồm 4–6 chữ số', BAD_NAME:'Tên từ 1 đến 24 ký tự', PIN_TAKEN:'PIN này đang có phòng khác dùng, chọn PIN khác',
   NO_ROOM:'Không tìm thấy phòng với PIN này', ALREADY_STARTED:'Ván đã chia bài, nhờ quản trò bấm Ván mới để vào', NAME_TAKEN:'Tên này đã có người dùng',
   ROOM_FULL:'Phòng đã đầy', NOT_ADMIN:'Máy này không có quyền quản trò', ROLE_COUNT_MISMATCH:'Số vai phải bằng số người chơi', TOO_FEW_PLAYERS:'Cần ít nhất 3 người',
-  BUSY:'Máy chủ đang bận, thử lại', NETWORK:'Mất kết nối, đang thử lại…', NOT_IN_ROOM:'Bạn không còn trong phòng', NO_API:'Chưa cài link máy chủ (API_URL)'
+  BUSY:'Máy chủ đang bận, thử lại', NETWORK:'Mất kết nối, đang thử lại…', NOT_IN_ROOM:'Bạn không còn trong phòng', NO_API:'Chưa cài link máy chủ (API_URL)', WOLF_CLOSED:'Lượt Sói đã đóng', NOT_WOLF:'Bạn không ở trong bầy Sói', BAD_TARGET:'Không chọn được người này', NOT_PLAYING:'Chưa chia bài'
 };
 const errText = c => (LANG==='en' ? ERR_EN : ERR)[c] || (t('Lỗi: ','Error: ') + c);
+
+/* =============== LƯỢT SÓI =============== */
+const PACK = ['soi','soi-con','soi-tuyet','soi-an-chay','soi-co-don','nanh-soi','soi-pha-che'];
+const isPack = (room, p) => PACK.includes(p.role) || (p.role==='ke-bi-nguyen-rua' && !!(room.flags && room.flags[p.id] && room.flags[p.id].f0));
+const WOLF_RULES = { half:['Quá bán','Majority'], two3:['2/3 bầy','Two thirds'], all:['Cả bầy','Whole pack'] };
+const WOLF_MSGS = { ok:['Đồng ý','Agree'], unsure:['Chưa chắc','Not sure'], change:['Đổi người khác','Pick someone else'] };
+function wolfTally(room){
+  const pack = room.players.filter(p=>p.alive && isPack(room,p));
+  const votes = (room.wolf && room.wolf.votes) || {};
+  const counts = {};
+  pack.forEach(p=>{ const v = votes[p.id]; if (v && v.t) counts[v.t] = (counts[v.t]||0)+1; });
+  const n = pack.length, rule = (room.wolf && room.wolf.rule) || 'half';
+  const need = rule==='all' ? n : rule==='two3' ? Math.ceil(n*2/3) : Math.floor(n/2)+1;
+  let leader='', top=0, tie=false;
+  Object.keys(counts).forEach(k=>{ if (counts[k]>top){ top=counts[k]; leader=k; tie=false; } else if (counts[k]===top) tie=true; });
+  const lp = room.players.find(p=>p.id===leader);
+  return { pack:n, need, counts, leader, leaderName: lp ? lp.name : '', top, success: !!leader && !tie && top>=need && n>0 };
+}
 
 /* =============== MÁY CHỦ =============== */
 const params = new URLSearchParams(location.search);
@@ -530,8 +548,13 @@ const Mock = {
     if (!/^\d{4,6}$/.test(pin)) return fail('BAD_PIN');
     let room = db[pin];
     const live = room && room.status !== 'ended';
-    const pview = (r, me) => { const v = { pin:r.pin, status:r.status, round:r.round, version:r.version, id:me.id, name:me.name, count:r.players.length, players:r.players.map(p=>({name:p.name, seat:p.seat, alive:p.alive})) }; if (r.status==='playing'){ v.role=me.role; v.seat=me.seat; v.alive=me.alive; } return v; };
-    const aview = r => { const c = JSON.parse(JSON.stringify(r)); c.players.forEach(p=>delete p.token); return c; };
+    const pview = (r, me) => { const v = { pin:r.pin, status:r.status, round:r.round, version:r.version, id:me.id, name:me.name, count:r.players.length, players:r.players.map(p=>({name:p.name, seat:p.seat, alive:p.alive})) }; if (r.status==='playing'){ v.role=me.role; v.seat=me.seat; v.alive=me.alive;
+      if (r.wolf && r.wolf.open && me.alive && isPack(r,me)){ const tl = wolfTally(r); const votes=r.wolf.votes||{};
+        v.wolf = { open:true, night:r.wolf.night, rule:r.wolf.rule, need:tl.need, pack:tl.pack, success:tl.success, leader:tl.leader, mine: votes[me.id]||null,
+          targets: r.players.filter(p=>p.alive && !isPack(r,p)).map(p=>({id:p.id,name:p.name,seat:p.seat,votes:tl.counts[p.id]||0})).sort((a,b)=>a.seat-b.seat),
+          wolves: r.players.filter(p=>p.alive && isPack(r,p)).map(p=>{ const x=votes[p.id]||{}; return {name:p.name,seat:p.seat,t:x.t||'',m:x.m||''}; }) }; } }
+      return v; };
+    const aview = r => { const c = JSON.parse(JSON.stringify(r)); c.players.forEach(p=>delete p.token); if (c.wolf) c.wolf.tally = wolfTally(r); return c; };
     const touch = r => { r.updated = Date.now(); r.version++; db[pin]=r; this.save(db); };
     const admin = () => { if (!live) return 'NO_ROOM'; if (req.adminToken !== room.adminToken) return 'NOT_ADMIN'; return null; };
     const shuffle = a => { for (let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; };
@@ -553,6 +576,13 @@ const Mock = {
       case 'me': { if (!live) return fail('NO_ROOM'); const me = room.players.find(p=>p.token===req.token); if (!me) return fail('NOT_IN_ROOM'); return { ok:true, me:pview(room,me) }; }
       case 'leave': { if (live && room.status==='lobby'){ room.players = room.players.filter(p=>p.token!==req.token); touch(room); } return { ok:true }; }
       case 'admin': { const e=admin(); if (e) return fail(e); return { ok:true, room:aview(room) }; }
+      case 'wolfVote': {
+        if (!live) return fail('NO_ROOM'); const me = room.players.find(p=>p.token===req.token); if (!me) return fail('NOT_IN_ROOM');
+        if (room.status!=='playing' || !room.wolf || !room.wolf.open) return fail('WOLF_CLOSED');
+        if (!me.alive || !isPack(room,me)) return fail('NOT_WOLF');
+        if (req.target){ const tp = room.players.find(p=>p.id===req.target); if (!tp || !tp.alive || isPack(room,tp)) return fail('BAD_TARGET'); }
+        room.wolf.votes[me.id] = { t:req.target||'', m:req.msg||'' }; touch(room); return { ok:true, me:pview(room,me) };
+      }
       default: {
         const e = admin(); if (e) return fail(e);
         if (req.action==='kick') room.players = room.players.filter(p=>p.id!==req.playerId);
@@ -561,10 +591,12 @@ const Mock = {
           if (n<3) return fail('TOO_FEW_PLAYERS'); if (roles.length!==n) return fail('ROLE_COUNT_MISMATCH');
           shuffle(roles); const seats = shuffle(Array.from({length:n},(_,i)=>i+1));
           room.players.forEach((p,i)=>{ p.role=roles[i]; p.seat=seats[i]; p.alive=true; });
-          Object.assign(room, { status:'playing', round:room.round+1, deck:req.deck||{}, night:1, checks:{}, notes:{}, flags:{} });
+          Object.assign(room, { status:'playing', round:room.round+1, deck:req.deck||{}, night:1, checks:{}, notes:{}, flags:{}, wolf:null });
         }
         else if (req.action==='setAlive'){ const p = room.players.find(x=>x.id===req.playerId); if (!p) return fail('NO_PLAYER'); p.alive=!!req.alive; }
         else if (req.action==='save'){ ['checks','notes','flags'].forEach(k=>{ if (req[k]) room[k]=req[k]; }); if (req.night!=null) room.night=req.night; }
+        else if (req.action==='wolfOpen'){ if (room.status!=='playing') return fail('NOT_PLAYING'); const rule=['half','two3','all'].includes(req.rule)?req.rule:'half';
+          if (req.open) room.wolf = { open:true, night:room.night||1, rule, votes:{} }; else { room.wolf = Object.assign(room.wolf||{votes:{}}, { open:false, rule }); } }
         else if (req.action==='newGame'){ room.status='lobby'; room.players.forEach(p=>{p.role=null;p.seat=null;p.alive=true;}); Object.assign(room,{checks:{},notes:{},flags:{},night:1}); }
         else if (req.action==='end'){ room.status='ended'; }
         else return fail('UNKNOWN_ACTION');
@@ -605,7 +637,7 @@ async function poll(){
     if (r.ok){ S.online=true; const prev = S.me; S.me = r.me; if (!prev || prev.version!==r.me.version || prev.status!==r.me.status) render(); else renderStatus(); }
     else if (r.error==='NETWORK' || r.error==='BUSY'){ S.online=false; renderStatus(); }
     else { toast(errText(r.error)); store.del('masoi-player'); S.player=null; S.me=null; go('join'); return; }
-    schedule(S.me && S.me.status==='playing' ? CONFIG.POLL_PLAYER_GAME : CONFIG.POLL_PLAYER_LOBBY);
+    schedule(S.me && S.me.wolf ? 2500 : S.me && S.me.status==='playing' ? CONFIG.POLL_PLAYER_GAME : CONFIG.POLL_PLAYER_LOBBY);
   }
 }
 function applyRoom(room){
@@ -775,6 +807,7 @@ function viewPlayer(){
   }
   const seats = m.players.slice().sort((a,b)=>(a.seat||0)-(b.seat||0));
   return `<div class="wrap stack">${top}
+    ${m.wolf ? wolfPanel(m.wolf) : ''}
     ${m.alive===false ? `<div class="deadbanner"><div class="disp" style="font-size:22px">${t('Bạn đã chết','You are dead')}</div><div>${t('Giữ im lặng đến hết ván nhé.','Stay silent until the game ends.')}</div></div>` : ''}
     <div class="flipzone" id="flipzone"><div class="flip ${S.reveal?'show':''}" id="flip">
       <div class="face back">${cardBack()}</div>
@@ -791,6 +824,30 @@ function viewPlayer(){
   </div>`;
 }
 
+function wolfPanel(w){
+  const mine = w.mine || {};
+  const byId = {}; w.targets.forEach(x=>byId[x.id]=x);
+  return `<div class="card stack" style="border-color:var(--wolf);background:#2a1712">
+    <div class="row" style="justify-content:space-between"><div class="disp" style="font-size:20px;color:var(--wolf)">${t('Lượt Sói','Wolf turn')} · ${t('Đêm','Night')} ${w.night}</div><span class="pill" style="background:var(--wolf)">${t(WOLF_RULES[w.rule][0],WOLF_RULES[w.rule][1])}</span></div>
+    <div class="small">${w.success ? `<b style="color:var(--ok)">✓ ${t('Đã thống nhất: cắn','Agreed: bite')} ${esc((byId[w.leader]||{}).name||'')}</b>` : `${t('Cần','Need')} <b>${w.need}/${w.pack}</b> ${t('Sói chọn cùng một người thì mới cắn thành công.','wolves on the same player for the bite to succeed.')}`}</div>
+    <div class="stack" style="gap:6px">${w.targets.map(x=>`<button class="${mine.t===x.id?'btn-gold':''}" style="display:flex;justify-content:space-between;text-align:left" data-wvote="${esc(x.id)}"><span>${x.seat} · ${esc(x.name)}</span><span>${x.votes?x.votes+' '+t('phiếu','votes'):''}</span></button>`).join('')}</div>
+    <div class="row">${Object.entries(WOLF_MSGS).map(([k,v])=>`<button class="${mine.m===k?'btn-gold':'btn-ghost'}" data-wmsg="${k}">${t(v[0],v[1])}</button>`).join('')}</div>
+    <div class="small muted">${w.wolves.map(x=>`${x.seat}·${esc(x.name)}: ${x.t?esc((byId[x.t]||{}).name||'?'):'–'}${x.m?' ('+t(WOLF_MSGS[x.m][0],WOLF_MSGS[x.m][1])+')':''}`).join(' · ')}</div>
+    <div class="small muted">${t('Bấm nhẹ, không nói. Quản trò đóng lượt thì ô này biến mất.','Tap quietly, no talking. The panel disappears when the narrator closes the turn.')}</div>
+  </div>`;
+}
+function wolfControl(r){
+  const w = r.wolf; const open = w && w.open && w.night===S.local.night; const tl = w && w.tally;
+  const rule = (open && w.rule) || S.wolfRule || 'half';
+  const nameOf = id => (r.players.find(p=>p.id===id)||{}).name || '?';
+  return `<div class="card stack" style="margin:6px 0 10px;border-color:var(--wolf);background:#2a1712">
+    <div class="row" style="justify-content:space-between"><b style="color:var(--wolf)">${t('Bầy Sói chọn trên điện thoại','Wolves vote on their phones')}</b>
+      <select data-wrule ${open?'disabled':''} style="min-height:40px;border-radius:10px;background:#0f0e0c;border:1px solid var(--line);padding:0 8px">${Object.entries(WOLF_RULES).map(([k,v])=>`<option value="${k}" ${rule===k?'selected':''}>${t(v[0],v[1])}</option>`).join('')}</select></div>
+    ${open ? `<button class="btn-danger" data-act="wolfClose">${t('Đóng lượt Sói','Close wolf turn')}</button>` : `<button class="btn-gold" data-act="wolfOpenBtn">${t('Mở lượt Sói','Open wolf turn')}</button>`}
+    ${tl && w.night===S.local.night ? `<div class="small">${tl.success ? `<b style="color:var(--ok)">✓ ${open?t('Đang thống nhất: cắn','Agreeing on'):t('Cắn thành công:','Bite succeeds:')} ${esc(tl.leaderName)}</b> (${tl.top}/${tl.pack})` : `<b style="color:var(--gold)">${open?t('Chưa đủ','Not enough yet'):t('Không thống nhất: đêm nay Sói không cắn được ai','No agreement: no bite tonight')}</b> · ${t('cần','need')} ${tl.need}/${tl.pack}`}</div>
+      <div class="small muted">${Object.entries(tl.counts).sort((a,b)=>b[1]-a[1]).map(([id,c])=>`${esc(nameOf(id))}: ${c}`).join(' · ') || t('Chưa ai chọn','No votes yet')}</div>` : ''}
+  </div>`;
+}
 function viewAdmin(){
   const r = S.room;
   if (!r) return `<div class="wrap"><p class="muted">${t('Đang tải phòng…','Loading room…')}</p></div>`;
@@ -954,7 +1011,7 @@ function adminNight(r){
     </div>
     <div class="card"><div class="grp-title">${t('Ban đêm','Night')}</div>
       ${steps.map(({s,i,hs})=>`<label class="ck ${ck[i]?'done':''}"><input type="checkbox" data-ck="n${night}" data-i="${i}" ${ck[i]?'checked':''}>
-        <div><div class="ckt">${esc(stepTitle(s))}</div>${hs?`<div class="who">${who(hs)}${allDead(hs)?t(' · đã chết, vẫn gọi giả',' · dead, still call to bluff'):''}</div>`:''}<div class="say">${esc(nightSay(s)||'')}</div></div></label>`).join('')}
+        <div><div class="ckt">${esc(stepTitle(s))}</div>${hs?`<div class="who">${who(hs)}${allDead(hs)?t(' · đã chết, vẫn gọi giả',' · dead, still call to bluff'):''}</div>`:''}<div class="say">${esc(nightSay(s)||'')}</div></div></label>${s.roles===WOLF_PACK && !s.first ? wolfControl(r) : ''}`).join('')}
       <div style="margin-top:12px"><label for="nnote">${t('Ghi chú đêm','Night note')} ${night} ${t('(Sói cắn ai, Bảo Vệ giữ ai…)','(who the wolves bit, who was protected…)')}</label><textarea id="nnote" rows="3" data-nnote="${night}">${esc(L.notes['n'+night]||'')}</textarea></div>
     </div>
     <div class="card"><div class="grp-title">${t('Ban ngày','Day')} ${night}</div>
@@ -981,7 +1038,7 @@ async function adminAct(action, extra){
   S.busy = true; render();
   const r = await api(action, Object.assign({}, S.adminSess, extra||{}));
   S.busy = false;
-  if (r.ok){ S.dirty=false; S.room=null; applyRoom(r.room); return true; }
+  if (r.ok){ S.dirty=false; S.room=r.room; S.local = { checks:r.room.checks||{}, notes:r.room.notes||{}, flags:r.room.flags||{}, night:r.room.night||1 }; render(); return true; }
   toast(errText(r.error)); render(); return false;
 }
 function bind(){
@@ -1001,6 +1058,9 @@ function bind(){
   el.querySelectorAll('[data-act]').forEach(b=>b.onclick=()=>actions[b.dataset.act]());
   el.querySelectorAll('[data-librole]').forEach(b=>b.onclick=()=>{ S.libRole=b.dataset.librole; render(); const d=$('#libdetail'); if (d) d.scrollIntoView({block:'start'}); });
   el.querySelectorAll('[data-libteam]').forEach(b=>b.onclick=()=>{ S.libTeam=b.dataset.libteam; render(); });
+  el.querySelectorAll('[data-wrule]').forEach(x=>x.onchange=()=>{ S.wolfRule = x.value; });
+  el.querySelectorAll('[data-wvote]').forEach(b=>b.onclick=()=>wolfSend({ target:b.dataset.wvote }));
+  el.querySelectorAll('[data-wmsg]').forEach(b=>b.onclick=()=>wolfSend({ msg:b.dataset.wmsg }));
   el.querySelectorAll('[data-act-check=amulet]').forEach(i=>i.onchange=()=>{ S.amulet=i.checked; });
   const jf = $('#joinForm'); if (jf) jf.onsubmit = async e => { e.preventDefault(); await doJoin($('#jpin').value, $('#jname').value); };
   const cf = $('#createForm'); if (cf) cf.onsubmit = async e => { e.preventDefault(); await doCreate($('#cpin').value); };
@@ -1022,11 +1082,26 @@ const actions = {
   async deal(){ const roles = deckList(S.deck); const deck = Object.assign({}, S.deck, S.amulet ? { _amulet:1 } : {}); if (await adminAct('deal',{roles, deck})){ S.tab='game'; render(); toast(t('Đã chia bài','Cards dealt')); } },
   async newGame(){ if (await adminAct('newGame')){ S.tab='roles'; S.deck = suggest(S.room.players.length); render(); } },
   async endRoom(){ if (S.confirmKick!=='__end'){ S.confirmKick='__end'; render(); return; } S.confirmKick=null; if (await adminAct('end')){ store.del('masoi-admin'); S.adminSess=null; S.room=null; go('home'); } },
+  async wolfOpenBtn(){ S.wolfRule = ($('[data-wrule]')||{}).value || S.wolfRule || 'half'; await adminAct('wolfOpen', { open:true, rule:S.wolfRule }); },
+  async wolfClose(){
+    const rule = (S.room.wolf && S.room.wolf.rule) || 'half';
+    if (await adminAct('wolfOpen', { open:false, rule })){
+      const tl = S.room.wolf && S.room.wolf.tally; const k = 'n'+S.local.night;
+      const line = tl && tl.success ? t('Sói cắn: ','Wolves bite: ') + tl.leaderName + ' ('+tl.top+'/'+tl.pack+')' : t('Sói không thống nhất, không cắn được ai','Wolves did not agree, no bite');
+      S.local.notes[k] = (S.local.notes[k] ? S.local.notes[k] + '\n' : '') + line; markDirty(); render();
+    }
+  },
   drawRule(){ S.local.notes['rule'+S.local.night] = Math.floor(Math.random()*DAILY_RULES.length); markDirty(); render(); },
   nightNext(){ S.local.night++; markDirty(); render(); window.scrollTo(0,0); },
   nightPrev(){ S.local.night=Math.max(1,S.local.night-1); markDirty(); render(); },
   async leave(){ await api('leave', S.player); store.del('masoi-player'); S.player=null; S.me=null; go('home'); }
 };
+async function wolfSend(ch){
+  const mine = (S.me.wolf && S.me.wolf.mine) || {};
+  const body = Object.assign({}, S.player, { target: ch.target !== undefined ? (mine.t===ch.target ? '' : ch.target) : (mine.t||''), msg: ch.msg !== undefined ? (mine.m===ch.msg ? '' : ch.msg) : (mine.m||'') });
+  const r = await api('wolfVote', body);
+  if (r.ok){ S.me = r.me; render(); } else { toast(errText(r.error)); schedule(0); }
+}
 async function doJoin(pin, name){
   S.busy=true; S.joinErr=''; render(); $('#jpin').value=pin; $('#jname').value=name;
   const saved = store.get('masoi-player');
