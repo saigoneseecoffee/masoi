@@ -50,7 +50,7 @@ label{display:block;font-size:14px;color:var(--muted);margin:0 0 6px}
 .chip{background:var(--panel2);border-radius:999px;padding:6px 12px;font-size:15px;display:inline-flex;align-items:center;gap:6px}
 .chip button{min-height:28px;padding:0 8px;border-radius:999px;background:transparent;color:var(--muted)}
 .tabs{display:flex;gap:6px;overflow-x:auto;position:sticky;top:0;background:var(--bg);padding:10px 0;z-index:5}
-.tabs button{flex:1 0 auto;background:var(--panel);padding:10px 12px;font-size:15px}
+.tabs button{flex:1 0 auto;background:var(--panel);padding:10px 9px;font-size:14px}
 .tabs button.on{background:var(--gold);color:#111}
 .status{font-size:13px;color:var(--muted)}
 .dot{width:8px;height:8px;border-radius:999px;background:var(--ok);display:inline-block}
@@ -96,6 +96,19 @@ label{display:block;font-size:14px;color:var(--muted);margin:0 0 6px}
 .toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--gold);color:#111;padding:10px 16px;border-radius:12px;font-weight:600;z-index:50;display:none}
 .sum{display:flex;gap:8px;flex-wrap:wrap}
 .sum .pill{font-size:14px}
+details.rule{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:0 14px}
+details.rule summary{cursor:pointer;list-style:none;min-height:48px;display:flex;align-items:center;font-family:Fredoka,sans-serif;font-size:18px}
+details.rule summary::after{content:'+';margin-left:auto;color:var(--muted);font-size:22px}
+details.rule[open] summary::after{content:'−'}
+details.rule ul{margin:0 0 14px;padding-left:20px}
+details.rule li{margin:6px 0}
+.say{font-size:14px;color:#e9dcb8;font-style:italic;margin-top:4px}
+.rd{padding:12px 0;border-bottom:1px solid var(--line)}
+.rd:last-child{border-bottom:0}
+.rd .row{flex-wrap:nowrap}
+.rd dl{margin:6px 0 0;display:grid;grid-template-columns:auto 1fr;gap:4px 10px;font-size:15px}
+.rd dt{color:var(--muted)}
+.rd dd{margin:0}
 </style>
 </head>
 <body>
@@ -172,40 +185,96 @@ const ROLE_FLAGS = {
   'say-ruou':['Đã nhận vai thật']
 };
 const NOTE_HINT = { 'soi-tuyet':'Bạn đồng hành là…', 'nhan-ban':'Sao chép ai…', 'say-ruou':'Vai thật là…', 'du-con':'2 mục tiêu…', 'truong-giao-phai':'Đã chiêu mộ…' };
-// thứ tự gọi đêm
+// thứ tự gọi đêm (say = câu quản trò đọc)
 const NIGHT = [
-  { first:true, roles:['nhan-ban'], vi:'Nhân Bản chọn người để sao chép', en:'Doppelgänger picks a player to copy' },
-  { first:true, roles:['than-tinh-yeu'], vi:'Thần Tình Yêu ghép đôi; cặp đôi mở mắt nhận nhau (tick ♥ ở tab Ván)', en:'Cupid links two lovers; lovers meet' },
-  { first:true, roles:['sinh-doi'], vi:'Sinh Đôi mở mắt nhận mặt nhau', en:'Masons meet' },
-  { first:true, roles:['du-con'], vi:'Du Côn chọn 2 người', en:'Hoodlum picks two players' },
-  { first:true, roles:WOLF_PACK, vi:'Bầy Sói mở mắt nhận mặt nhau', en:'Wolves meet each other' },
-  { first:true, roles:['soi-tuyet'], vi:'Sói Tuyệt chọn bạn đồng hành', en:'Dire Wolf picks a companion' },
-  { first:true, roles:['ke-phan-boi'], vi:'Kẻ Phản Bội mở mắt xem Sói (Sói giơ tay, nhắm mắt)', en:'Minion sees the wolves' },
-  { first:true, roles:['con-ma'], vi:'Con Ma chết ngay đêm này: bấm Loại ở tab Ván', en:'The Ghost dies tonight' },
-  { roles:['chu-quan'], vi:'Chủ Quán Cà Phê mời cà phê một người (người đó mất chức năng đêm nay)', en:'Café Owner serves coffee' },
-  { roles:['bao-ve'], vi:'Bảo Vệ chọn người bảo vệ', en:'Bodyguard protects a player' },
-  { roles:['thay-tu'], vi:'Thầy Tu (nếu chưa dùng) bảo vệ một người', en:'Priest may protect a player' },
-  { roles:WOLF_PACK, vi:'Bầy Sói chọn người cắn', en:'Wolves pick a victim' },
-  { roles:['ke-bi-nguyen-rua'], vi:'Kẻ Bị Nguyền Rủa: báo đã hóa Sói chưa', en:'Cursed: tell them if they turned' },
-  { roles:['phu-thuy'], vi:'Phù Thủy xem ai bị cắn, cứu và/hoặc giết', en:'Witch heals and/or poisons' },
-  { roles:['tien-tri','tien-tri-tap-su'], vi:'Tiên Tri soi một người (Tập Sự thay khi Tiên Tri chết)', en:'Seer checks a player' },
-  { roles:['tham-tu'], vi:'Thám Tử (một lần) soi một người và hai người ngồi cạnh', en:'Investigator (once)' },
-  { roles:['tien-tri-hao-quang'], vi:'Tiên Tri Hào Quang soi vai đặc biệt', en:'Aura Seer checks a player' },
-  { roles:['phap-su-soi'], vi:'Pháp Sư Sói tìm Tiên Tri', en:'Sorceress looks for the Seer' },
-  { roles:['phu-thuy-gia'], vi:'Phù Thủy Già đuổi một người khỏi làng ngày mai', en:'Old Hag banishes a player' },
-  { roles:['nguoi-phu-phep'], vi:'Người Phù Phép bịt miệng một người ngày mai', en:'Spellcaster silences a player' },
-  { roles:['ke-pha-roi'], vi:'Kẻ Phá Rối (một lần): hôm sau treo cổ 2 người?', en:'Troublemaker (once)' },
-  { roles:['truong-giao-phai'], vi:'Trưởng Giáo Phái chiêu mộ một người', en:'Cult Leader recruits' },
-  { roles:['con-ma'], notFirst:true, vi:'Con Ma viết một gợi ý (không ghi tên)', en:'Ghost writes a clue' },
-  { roles:['say-ruou'], nightEq:3, vi:'Đêm 3: đưa Say Rượu vai thật', en:'Night 3: give the Drunk their real role' }
+  { vi:'Cả làng nhắm mắt', en:'Everyone closes their eyes', say:'"Trời tối rồi, cả làng nhắm mắt." Đợi mọi người cúi đầu, nhắm mắt; có thể gõ nhẹ bàn để che tiếng động.' },
+  { first:true, roles:['nhan-ban'], vi:'Nhân Bản chọn người để sao chép', en:'Doppelgänger picks a player to copy', say:'"Nhân Bản mở mắt, chỉ người bạn muốn sao chép." Ghi tên vào ô ghi chú của Nhân Bản. "Nhân Bản nhắm mắt."' },
+  { first:true, roles:['than-tinh-yeu'], vi:'Thần Tình Yêu ghép đôi; cặp đôi mở mắt nhận nhau', en:'Cupid links two lovers; lovers meet', say:'"Thần Tình Yêu mở mắt, chỉ 2 người." Tick ♥ cho 2 người đó ở tab Ván. "Thần Tình Yêu nhắm mắt." Chạm vai 2 người: "Ai bị chạm vai, mở mắt nhìn nhau… nhắm mắt."' },
+  { first:true, roles:['sinh-doi'], vi:'Sinh Đôi mở mắt nhận mặt nhau', en:'Masons meet', say:'"Sinh Đôi mở mắt, nhìn nhau… Sinh Đôi nhắm mắt."' },
+  { first:true, roles:['du-con'], vi:'Du Côn chọn 2 người', en:'Hoodlum picks two players', say:'"Du Côn mở mắt, chỉ 2 người." Ghi vào ô ghi chú của Du Côn. "Du Côn nhắm mắt."' },
+  { first:true, roles:WOLF_PACK, vi:'Bầy Sói mở mắt nhận mặt nhau', en:'Wolves meet each other', say:'"Bầy Sói mở mắt, nhận mặt đồng bọn." Sói Cô Đơn cũng mở mắt cùng bầy.' },
+  { first:true, roles:['soi-tuyet'], vi:'Sói Tuyệt chọn bạn đồng hành', en:'Dire Wolf picks a companion', say:'"Sói Tuyệt chỉ bạn đồng hành của mình." Ghi vào ô ghi chú của Sói Tuyệt.' },
+  { first:true, roles:['ke-phan-boi'], vi:'Kẻ Phản Bội mở mắt xem Sói', en:'Minion sees the wolves', say:'"Bầy Sói nhắm mắt, giơ ngón cái lên. Kẻ Phản Bội mở mắt, nhìn xem ai là Sói… Kẻ Phản Bội nhắm mắt. Sói hạ tay."' },
+  { first:true, roles:['con-ma'], vi:'Con Ma chết ngay đêm này: bấm Loại ở tab Ván', en:'The Ghost dies tonight', say:'Không cần gọi. Sáng ra báo Con Ma đã chết; từ đêm 2 Con Ma viết gợi ý.' },
+  { roles:['chu-quan'], vi:'Chủ Quán Cà Phê mời cà phê một người', en:'Café Owner serves coffee', say:'"Chủ Quán mở mắt, mời ai ly cà phê sữa đá?" Người đó mất chức năng đêm nay: khi gọi vai của họ, lắc đầu báo không làm được. "Chủ Quán nhắm mắt."' },
+  { roles:['bao-ve'], vi:'Bảo Vệ chọn người bảo vệ', en:'Bodyguard protects a player', say:'"Bảo Vệ mở mắt, bảo vệ ai?" Không được chọn người đã giữ đêm trước. "Bảo Vệ nhắm mắt."' },
+  { roles:['thay-tu'], vi:'Thầy Tu (nếu chưa dùng) bảo vệ một người', en:'Priest may protect a player', say:'"Thầy Tu mở mắt, có muốn ban phép bảo vệ ai không?" Nếu dùng, tick "Đã dùng". "Thầy Tu nhắm mắt."' },
+  { roles:WOLF_PACK, vi:'Bầy Sói chọn người cắn', en:'Wolves pick a victim', say:'"Bầy Sói mở mắt, chọn một người để cắn." Sói chỉ tay, thống nhất bằng cách gật đầu; không thống nhất thì không ai chết. Ghi nạn nhân vào ghi chú đêm. "Bầy Sói nhắm mắt."' },
+  { roles:['ke-bi-nguyen-rua'], vi:'Kẻ Bị Nguyền Rủa: báo đã hóa Sói chưa', en:'Cursed: tell them if they turned', say:'"Kẻ Bị Nguyền Rủa mở mắt." Gật đầu nếu đêm nay họ bị Sói cắn (từ đêm sau thức cùng bầy Sói), lắc nếu chưa. "Nhắm mắt."' },
+  { roles:['phu-thuy'], vi:'Phù Thủy xem ai bị cắn, cứu và/hoặc giết', en:'Witch heals and/or poisons', say:'"Phù Thủy mở mắt. Đêm nay người này bị cắn (chỉ vào nạn nhân). Bạn có cứu không? Bạn có muốn giết ai không?" Tick bình đã dùng. "Phù Thủy nhắm mắt."' },
+  { roles:['tien-tri','tien-tri-tap-su'], vi:'Tiên Tri soi một người', en:'Seer checks a player', say:'"Tiên Tri mở mắt, muốn soi ai?" Gật = Sói, lắc = không phải Sói. Người Hóa Sói hiện là Sói; Sói Đầu Đàn và Kẻ Phản Bội hiện là dân. Tiên Tri chết thì gọi Tiên Tri Tập Sự thay. "Tiên Tri nhắm mắt."' },
+  { roles:['tham-tu'], vi:'Thám Tử (một lần) soi một người và hai người ngồi cạnh', en:'Investigator (once)', say:'"Thám Tử mở mắt, có muốn điều tra không? Chỉ một người." Gật nếu người đó hoặc một trong hai người ngồi cạnh là Sói. Tick "Đã soi".' },
+  { roles:['tien-tri-hao-quang'], vi:'Tiên Tri Hào Quang soi vai đặc biệt', en:'Aura Seer checks a player', say:'"Tiên Tri Hào Quang mở mắt, soi ai?" Gật nếu người đó có vai đặc biệt (không phải Sói thường hay Dân Thường).' },
+  { roles:['phap-su-soi'], vi:'Pháp Sư Sói tìm Tiên Tri', en:'Sorceress looks for the Seer', say:'"Pháp Sư Sói mở mắt, soi ai?" Gật nếu người đó là Tiên Tri. "Pháp Sư Sói nhắm mắt."' },
+  { roles:['phu-thuy-gia'], vi:'Phù Thủy Già đuổi một người khỏi làng ngày mai', en:'Old Hag banishes a player', say:'"Phù Thủy Già mở mắt, đuổi ai khỏi làng ngày mai?" Ghi vào ghi chú; sáng ra người đó ngồi ngoài, không nói, không bỏ phiếu.' },
+  { roles:['nguoi-phu-phep'], vi:'Người Phù Phép bịt miệng một người ngày mai', en:'Spellcaster silences a player', say:'"Người Phù Phép mở mắt, bịt miệng ai?" Sáng ra người đó không được nói (vẫn bỏ phiếu bằng tay).' },
+  { roles:['ke-pha-roi'], vi:'Kẻ Phá Rối (một lần): hôm sau treo cổ 2 người?', en:'Troublemaker (once)', say:'"Kẻ Phá Rối mở mắt, có muốn gây rối ngày mai không?" Gật = ngày mai bỏ phiếu treo cổ 2 lần. Tick "Đã dùng".' },
+  { roles:['truong-giao-phai'], vi:'Trưởng Giáo Phái chiêu mộ một người', en:'Cult Leader recruits', say:'"Trưởng Giáo Phái mở mắt, chiêu mộ ai?" Ghi tên vào ghi chú (người được chiêu mộ không được báo).' },
+  { roles:['con-ma'], notFirst:true, vi:'Con Ma viết một gợi ý', en:'Ghost writes a clue', say:'Đưa Con Ma giấy bút (hoặc nhắn quản trò): viết một chữ cái hoặc một từ gợi ý, không viết tên. Sáng ra đọc cho cả làng.' },
+  { roles:['say-ruou'], nightEq:3, vi:'Đêm 3: đưa Say Rượu vai thật', en:'Night 3: give the Drunk their real role', say:'Chạm vai Say Rượu, cho họ xem vai thật (ghi trong ô ghi chú của Say Rượu). Từ đêm nay họ là vai đó.' },
+  { vi:'Trời sáng', en:'Dawn', say:'"Trời sáng rồi, cả làng mở mắt." Chuyển sang phần Ban ngày.' }
 ];
 const DAY = [
-  { vi:'Cả làng mở mắt. Báo ai đã chết đêm qua', en:'Announce the dead' },
-  { roles:['phu-thuy-gia','nguoi-phu-phep'], vi:'Người bị Phù Thủy Già đuổi ngồi ngoài; người bị phù phép không được nói', en:'Banished sit out, silenced stay quiet' },
-  { vi:'Thảo luận, tố cáo, bào chữa', en:'Discuss' },
-  { roles:['thi-truong','thang-ngoc','nguoi-yeu-hoa-binh'], vi:'Bỏ phiếu: Thị Trưởng ×2, Thằng Ngốc luôn treo, Người Yêu Hòa Bình luôn tha', en:'Vote' },
-  { roles:['thieu-nu','hoang-tu'], vi:'Trước khi lật bài: Thiếu Nữ có thể chết thay; Hoàng Tử lật bài được tha', en:'Martyr / Prince' },
-  { vi:'Bấm Loại người bị treo cổ ở tab Ván', en:'Mark the lynched player' }
+  { vi:'Báo ai đã chết đêm qua', en:'Announce the dead', say:'"Đêm qua, [tên] đã chết." Không nói vai, trừ khi bàn chơi chọn lật bài người chết. Bấm Loại ở tab Ván. Thợ Săn chết thì cho bắn ngay; người trong cặp đôi chết thì người kia chết theo.' },
+  { roles:['con-ma'], vi:'Đọc gợi ý của Con Ma', en:'Read the Ghost clue', say:'Đọc to gợi ý Con Ma viết đêm qua.' },
+  { roles:['phu-thuy-gia','nguoi-phu-phep'], vi:'Người bị đuổi ngồi ngoài, người bị bịt miệng không nói', en:'Banished sit out, silenced stay quiet', say:'Gọi tên người bị Phù Thủy Già đuổi và người bị Người Phù Phép bịt miệng.' },
+  { vi:'Thảo luận', en:'Discuss', say:'Mọi người còn sống thảo luận, tố cáo, bào chữa. Có thể đặt giờ 3–5 phút cho bàn 50 người.' },
+  { vi:'Đề cử và bỏ phiếu treo cổ', en:'Nominate and vote', say:'Ai bị tố cáo được nói một câu bào chữa. Cả làng giơ tay. Quá nửa số người còn sống đồng ý thì treo cổ; hòa hoặc thiếu phiếu thì không ai chết.' },
+  { roles:['thi-truong','thang-ngoc','nguoi-yeu-hoa-binh'], vi:'Phiếu đặc biệt', en:'Special votes', say:'Thị Trưởng tính 2 phiếu. Thằng Ngốc luôn phải giơ tay treo. Người Yêu Hòa Bình luôn bỏ phiếu tha.' },
+  { roles:['thieu-nu','hoang-tu'], vi:'Trước khi lật bài người bị treo', en:'Before the reveal', say:'Hỏi Thiếu Nữ có muốn chết thay không. Nếu Hoàng Tử bị treo, Hoàng Tử lật bài và được tha (một lần).' },
+  { roles:['ke-pha-roi'], vi:'Nếu Kẻ Phá Rối đã gây rối: bỏ phiếu lần 2', en:'Second lynch', say:'Hôm nay treo cổ thêm một lần nữa.' },
+  { vi:'Bấm Loại người bị treo cổ, kiểm tra điều kiện thắng', en:'Mark the lynched, check win', say:'Chán Đời bị treo là thắng ngay. Hết Sói là phe Làng thắng; Sói bằng số dân là phe Sói thắng.' }
+];
+// chi tiết từng vai: call = khi nào được gọi, narr = quản trò làm gì, tip = mẹo cho người cầm vai
+const ROLE_DETAIL = {
+  'soi': { call:'Mỗi đêm, cùng bầy Sói.', narr:'Đêm đầu cho bầy Sói nhận mặt nhau rồi chọn người cắn. Sói phải thống nhất; không thống nhất thì đêm đó không ai chết.', tip:'Ban ngày giả làm dân. Đừng bênh đồng bọn quá lộ, đôi khi tố cáo nhẹ một con Sói khác để lấy lòng tin.' },
+  'soi-con': { call:'Mỗi đêm, cùng bầy Sói.', narr:'Khi Sói Con chết, đêm kế tiếp cho bầy Sói chọn 2 nạn nhân.', tip:'Bạn chết thì bầy được trả thù gấp đôi, nên đôi khi để bị nghi cũng có lợi.' },
+  'soi-tuyet': { call:'Đêm đầu chọn bạn đồng hành; sau đó thức cùng bầy Sói.', narr:'Ghi bạn đồng hành vào ghi chú. Bạn đồng hành chết vì bất kỳ lý do gì thì Sói Tuyệt chết theo.', tip:'Hãy giữ bạn đồng hành sống: bênh họ khi bị nghi.' },
+  'soi-an-chay': { call:'Mỗi đêm, cùng bầy Sói.', narr:'Nếu chỉ còn Sói Ăn Chay là Sói, gọi dậy nhưng không được cắn ai.', tip:'Bạn là Sói nhưng không thể tự mình kết thúc ván: cần đồng bọn sống.' },
+  'phap-su-soi': { call:'Mỗi đêm, thức riêng (không thức cùng bầy Sói).', narr:'Gật nếu người được chỉ là Tiên Tri. Sói không biết Pháp Sư là ai; Tiên Tri soi Pháp Sư thấy không phải Sói.', tip:'Tìm ra Tiên Tri rồi khéo léo hướng cả làng treo cổ họ.' },
+  'ke-phan-boi': { call:'Chỉ đêm đầu, mở mắt xem ai là Sói.', narr:'Sói giơ ngón cái khi Kẻ Phản Bội mở mắt. Sói không biết Kẻ Phản Bội. Tiên Tri soi thấy là dân. Bạn thắng cùng phe Sói.', tip:'Bạn có thể nhận là Tiên Tri hay vai quan trọng để làm rối dân làng và che cho Sói.' },
+  'soi-co-don': { call:'Mỗi đêm, thức và cắn cùng bầy Sói.', narr:'Sói Cô Đơn không thắng cùng phe Sói; chỉ thắng khi là người cuối cùng còn sống.', tip:'Giúp bầy Sói lúc đầu, rồi tìm cách để chính đồng bọn bị treo cổ.' },
+  'chan-doi': { call:'Không được gọi ban đêm.', narr:'Bị dân làng treo cổ là thắng ngay, ván kết thúc. Bị Sói cắn chết thì thua.', tip:'Hành động khả nghi vừa đủ để bị treo, nhưng đừng lộ là cố tình.' },
+  'du-con': { call:'Đêm đầu chọn 2 người.', narr:'Ghi 2 mục tiêu. Du Côn thắng (cùng phe thắng khác) nếu cả 2 mục tiêu chết và Du Côn còn sống khi ván kết thúc.', tip:'Lặng lẽ đẩy nghi ngờ về phía 2 mục tiêu.' },
+  'truong-giao-phai': { call:'Mỗi đêm.', narr:'Ghi người được chiêu mộ (họ không được báo). Trưởng Giáo Phái thắng khi mọi người còn sống đều đã được chiêu mộ.', tip:'Giữ mình sống lâu nhất có thể và chiêu mộ người ít bị nghi.' },
+  'ke-bi-nguyen-rua': { call:'Mỗi đêm, sau lượt Sói, để biết đã hóa Sói chưa.', narr:'Bị Sói cắn thì không chết mà hóa Sói, từ đêm sau thức cùng bầy Sói. Tick "Đã hóa Sói". Trước khi hóa, Tiên Tri soi thấy là dân.', tip:'Trước khi hóa Sói bạn là dân: chơi hết mình cho phe Làng.' },
+  'nhan-ban': { call:'Đêm đầu chọn người sao chép.', narr:'Ghi người được sao chép. Khi người đó chết, chạm vai Nhân Bản, cho xem vai mới (nói nhỏ hoặc chỉ thẻ). Trước đó Nhân Bản là dân.', tip:'Chọn người bạn đoán có vai mạnh.' },
+  'say-ruou': { call:'Không được gọi đến đêm 3.', narr:'Khi chia bài, chọn trước một vai thật cho Say Rượu và ghi vào ô ghi chú. Đêm 3 chạm vai, cho họ biết vai thật.', tip:'Hai ngày đầu cứ chơi như Dân Thường.' },
+  'tien-tri': { call:'Mỗi đêm.', narr:'Gật = Sói, lắc = không phải Sói. Người Hóa Sói hiện là Sói; Sói Đầu Đàn, Kẻ Phản Bội, Pháp Sư Sói hiện là không phải Sói.', tip:'Đừng lộ diện quá sớm, Sói sẽ cắn bạn. Ghi nhớ kết quả và công bố khi cần cứu làng.' },
+  'tien-tri-tap-su': { call:'Chỉ khi Tiên Tri đã chết, gọi vào lượt Tiên Tri.', narr:'Khi Tiên Tri chết, đêm sau chạm vai Tiên Tri Tập Sự báo họ đã thành Tiên Tri. Tick "Đã thành Tiên Tri".', tip:'Giữ kín đến khi được gọi; bạn là phương án dự phòng của cả làng.' },
+  'tien-tri-hao-quang': { call:'Mỗi đêm.', narr:'Gật nếu người được chỉ có vai đặc biệt (bất kỳ vai nào trừ Sói thường và Dân Thường).', tip:'Kết hợp với lời khai ban ngày để lật tẩy người nói dối về vai.' },
+  'bao-ve': { call:'Mỗi đêm, trước bầy Sói.', narr:'Người được bảo vệ không chết vì Sói đêm đó. Không chọn cùng một người 2 đêm liền. Được tự bảo vệ (tùy bàn).', tip:'Đoán xem Sói sẽ nhắm ai, thường là người vừa nói nhiều hoặc tự nhận Tiên Tri.' },
+  'than-tinh-yeu': { call:'Chỉ đêm đầu.', narr:'Tick ♥ cho 2 người. Một người chết thì người kia chết theo. Cặp đôi khác phe thắng nếu chỉ còn 2 người họ.', tip:'Được chọn chính mình. Cặp đôi nên âm thầm bảo vệ nhau.' },
+  'nguoi-benh': { call:'Không được gọi ban đêm.', narr:'Nếu Sói cắn chết Người Bệnh, đêm kế tiếp gọi bầy Sói nhưng không cho cắn.', tip:'Bị Sói cắn cũng giúp làng được một đêm yên.' },
+  'con-ma': { call:'Từ đêm 2, mỗi đêm viết gợi ý.', narr:'Con Ma chết ngay đêm đầu (bấm Loại). Mỗi đêm cho viết 1 chữ cái hoặc 1 từ, không được viết tên. Ban ngày Con Ma không được nói.', tip:'Gợi ý ngắn mà rõ, ví dụ chữ cái đầu tên một con Sói.' },
+  'tho-san': { call:'Không được gọi ban đêm.', narr:'Khi Thợ Săn chết (đêm hay ngày), lập tức cho chỉ một người chết theo, hoặc bắn lên trời.', tip:'Nếu sắp chết, bắn người bạn nghi nhất là Sói.' },
+  'thang-ngoc': { call:'Không được gọi ban đêm.', narr:'Mỗi lần bỏ phiếu, Thằng Ngốc luôn phải giơ tay treo cổ.', tip:'Phiếu của bạn luôn là "treo", hãy dùng lời nói để hướng làng đúng người.' },
+  'nguoi-hoa-soi': { call:'Không được gọi ban đêm.', narr:'Bạn là dân, nhưng khi Tiên Tri soi thì gật (hiện là Sói).', tip:'Nếu bị Tiên Tri tố, bình tĩnh giải thích bạn là Người Hóa Sói.' },
+  'thieu-nu': { call:'Ban ngày, sau khi bỏ phiếu.', narr:'Sau khi có người bị treo, trước khi lật bài, hỏi Thiếu Nữ có muốn chết thay không.', tip:'Chết thay khi bạn tin người bị treo là dân quan trọng.' },
+  'sinh-doi': { call:'Chỉ đêm đầu, nhận mặt nhau.', narr:'Các Sinh Đôi chắc chắn là dân và biết nhau. Không ai được gợi ý về Sinh Đôi ban ngày.', tip:'Hai bạn tin nhau tuyệt đối, có thể dẫn dắt làng.' },
+  'thi-truong': { call:'Không được gọi ban đêm.', narr:'Khi bỏ phiếu treo cổ, phiếu Thị Trưởng tính 2.', tip:'Phiếu của bạn quyết định nhiều ván hòa, hãy cân nhắc kỹ.' },
+  'phu-thuy-gia': { call:'Mỗi đêm.', narr:'Người bị đuổi ngày hôm sau không được nói, không bỏ phiếu, không bị đề cử. Không được tự đuổi mình.', tip:'Đuổi người nói nhiều mà bạn nghi là Sói để làng bớt bị dắt mũi.' },
+  'ong-gia': { call:'Không được gọi ban đêm.', narr:'Ông Già chết vào đêm có số thứ tự bằng (số Sói còn sống + 1). Theo dõi để báo đúng đêm.', tip:'Thời gian có hạn, hãy dùng tiếng nói của mình sớm.' },
+  'tham-tu': { call:'Mỗi đêm hỏi có dùng không; chỉ dùng được một lần.', narr:'Gật nếu người được chỉ hoặc một trong 2 người ngồi cạnh là Sói. Tick "Đã soi".', tip:'Chọn người ngồi giữa nhóm bạn nghi để thu hẹp vùng nghi ngờ.' },
+  'nguoi-yeu-hoa-binh': { call:'Không được gọi ban đêm.', narr:'Mỗi lần bỏ phiếu, luôn bỏ phiếu tha cho người bị đưa ra xử.', tip:'Dùng lời nói để thuyết phục, vì phiếu của bạn luôn là "tha".' },
+  'thay-tu': { call:'Mỗi đêm hỏi có dùng không; chỉ dùng được một lần.', narr:'Người được Thầy Tu bảo vệ không chết vì bất kỳ đòn giết nào đêm đó. Tick "Đã dùng quyền bảo vệ".', tip:'Để dành cho lúc Tiên Tri đã lộ diện.' },
+  'nguoi-phu-phep': { call:'Mỗi đêm.', narr:'Người bị bịt miệng ngày hôm sau không được nói (vẫn bỏ phiếu bằng tay). Không chọn cùng một người 2 lần trong ván.', tip:'Bịt miệng người đang dắt làng sai hướng.' },
+  'nguoi-cung-coi': { call:'Không được gọi ban đêm.', narr:'Nếu Sói cắn Người Cứng Cỏi, họ không chết ngay mà chết vào đêm kế tiếp. Ghi chú lại để nhớ.', tip:'Bị cắn rồi thì còn một ngày: hãy nói hết những gì bạn biết.' },
+  'ke-pha-roi': { call:'Mỗi đêm hỏi có dùng không; chỉ dùng được một lần.', narr:'Nếu dùng, ngày hôm sau làng bỏ phiếu treo cổ 2 lần. Tick "Đã dùng".', tip:'Dùng khi làng đang có 2 người bị nghi nặng.' },
+  'phu-thuy': { call:'Mỗi đêm, sau bầy Sói.', narr:'Chỉ cho Phù Thủy người bị cắn. Bình cứu cứu người đó; bình độc giết một người bất kỳ. Mỗi bình một lần trong ván, dùng cả hai một đêm cũng được.', tip:'Đừng phí bình cứu sớm, trừ khi người bị cắn là vai quan trọng.' },
+  'hoang-tu': { call:'Không được gọi ban đêm.', narr:'Nếu bị treo cổ, Hoàng Tử lật bài và được tha (một lần). Tick "Đã được tha".', tip:'Bạn khó bị treo, nên có thể mạnh dạn dẫn dắt.' },
+  'chu-quan': { call:'Mỗi đêm, đầu tiên.', narr:'Người được mời cà phê mất chức năng đêm đó: khi gọi vai của họ, quản trò lắc đầu báo không làm được (Sói được mời thì bầy vẫn cắn bằng những con còn lại).', tip:'Mời người bạn nghi là Sói hoặc vai nguy hiểm của phe khác.' },
+  'dan-thuong': { call:'Không được gọi ban đêm.', narr:'Không có chức năng.', tip:'Quan sát kỹ ai nói dối, ai bênh ai. Phiếu của bạn là vũ khí của làng.' }
+};
+const RULES = [
+  ['Mục tiêu · Goal', ['Phe Làng tìm và treo cổ hết Sói. Phe Sói âm thầm giết dân đến khi Sói bằng số dân còn lại. Một số vai phe riêng có cách thắng riêng.']],
+  ['Chuẩn bị · Setup', ['Quản trò tạo phòng, đọc mã PIN. Mọi người quét mã QR, nhập PIN và tên.','Quản trò chọn bộ vai (bấm Gợi ý) rồi Chia bài. Mỗi điện thoại nhận một vai bí mật và một số ghế.','Mọi người ngồi thành vòng tròn theo số ghế. Giữ ngón tay lên thẻ để xem vai, không cho ai xem.','Luôn có Tiên Tri và ít nhất 1 Sói. Quản trò không tính là người chơi.']],
+  ['Ban đêm · Night', ['Quản trò nói "Cả làng nhắm mắt". Ai cũng nhắm mắt, cúi đầu, giữ im lặng.','Quản trò gọi từng vai theo thứ tự (tab Đêm/Ngày). Vai được gọi mở mắt, ra hiệu bằng tay, không nói.','Quản trò gọi cả vai đã chết hoặc không có trong ván, đợi vài giây như thường để không ai đoán được.']],
+  ['Ban ngày · Day', ['Cả làng mở mắt. Quản trò báo ai đã chết đêm qua (không nói vai).','Mọi người còn sống thảo luận, tố cáo, bào chữa. Ai cũng có thể nói dối về vai của mình.','Đề cử người bị nghi; người đó nói một câu bào chữa; cả làng giơ tay. Quá nửa số người còn sống đồng ý thì người đó bị treo cổ. Hòa hoặc thiếu phiếu thì không ai chết.','Sau đó trời tối, sang đêm mới.']],
+  ['Người đã chết · The dead', ['Điện thoại báo "Bạn đã chết". Người chết không được nói, không ra hiệu, không bỏ phiếu đến hết ván.','Không lật bài người chết, trừ khi cả bàn đồng ý chơi kiểu lật bài.']],
+  ['Điều kiện thắng · Winning', ['Phe Làng: không còn Sói nào.','Phe Sói: số Sói bằng hoặc hơn số người còn lại.','Sói Cô Đơn: là người cuối cùng còn sống. Chán Đời: bị dân làng treo cổ. Du Côn: 2 mục tiêu đều chết, mình còn sống. Trưởng Giáo Phái: mọi người còn sống đều vào giáo phái.','Cặp đôi khác phe: chỉ còn lại hai người họ.']],
+  ['Luật cho người chơi · Player etiquette', ['Không mở mắt khi chưa được gọi. Không cho người khác xem điện thoại.','Không thề thốt, không chụp màn hình thẻ bài.','Khi nhắm mắt, giữ tay yên để không gây tiếng động lộ vai.']],
+  ['Mẹo cho quản trò · Narrator tips', ['Đọc chậm, đều giọng, chờ cùng một khoảng thời gian cho mọi vai.','Ghi lại mọi thứ ở ô ghi chú đêm: Sói cắn ai, Bảo Vệ giữ ai, Phù Thủy cứu ai.','Xử lý chết theo đúng thứ tự: cắn → bảo vệ → cứu → độc. Sau đó kiểm tra cặp đôi, Thợ Săn, Sói Tuyệt, Nhân Bản.','Bàn 50 người: đặt giờ thảo luận 3–5 phút mỗi ngày để ván không quá dài.']]
 ];
 
 /* =============== TIỆN ÍCH =============== */
@@ -468,6 +537,8 @@ function viewPlayer(){
       </div>
       <div class="card stack"><div class="muted small">Đã vào phòng (${m.count}) · Joined</div>
         <div class="chips">${m.players.map(p=>`<span class="chip">${esc(p.name)}</span>`).join('')}</div></div>
+      <button data-act="toggleRules">${S.showRules?'Ẩn luật chơi':'Luật chơi & các vai · Rules'}</button>
+      ${S.showRules ? playerRules(m) : ''}
       <button class="btn-ghost" data-act="leave">Rời phòng · Leave</button>
     </div>`;
   }
@@ -483,6 +554,8 @@ function viewPlayer(){
       <div class="muted small">Ngồi theo vòng tròn theo số ghế · Sit in a circle by seat number</div>
       <div class="seatlist">${seats.map(p=>`<div class="${p.seat===m.seat?'me':''} ${p.alive===false?'x':''}"><b>${p.seat}</b> · ${esc(p.name)}</div>`).join('')}</div>
     </div>
+    <button data-act="toggleRules">${S.showRules?'Ẩn luật chơi':'Luật chơi & cách chơi vai của bạn · Rules'}</button>
+    ${S.showRules ? `<p class="muted small" style="margin:0">Chỉ đọc khi không ai nhìn màn hình của bạn.</p>${playerRules(m)}` : ''}
   </div>`;
 }
 
@@ -490,11 +563,12 @@ function viewAdmin(){
   const r = S.room;
   if (!r) return `<div class="wrap"><p class="muted">Đang tải phòng…</p></div>`;
   const joinUrl = location.origin + location.pathname + '?pin=' + encodeURIComponent(r.pin) + (MOCK && params.has('mock') ? '&mock=1' : '');
-  const tabs = [['lobby','Phòng'],['roles','Chọn bài'],['game','Ván'],['night','Đêm/Ngày']];
+  const tabs = [['lobby','Phòng'],['roles','Chọn bài'],['game','Ván'],['night','Đêm/Ngày'],['rules','Luật']];
   let body = '';
   if (S.tab==='lobby') body = adminLobby(r, joinUrl);
   else if (S.tab==='roles') body = adminRoles(r);
   else if (S.tab==='game') body = adminGame(r);
+  else if (S.tab==='rules') body = adminRules(r);
   else body = adminNight(r);
   return `<div class="wrap stack">
     ${MOCK ? '<div class="card" style="background:#5a4a10;border-color:#f3d03e">Chế độ thử: phòng này chỉ có trên máy này, người chơi máy khác không vào được.</div>' : ''}
@@ -590,12 +664,45 @@ function adminGame(r){
     </div>
     <div class="row"><button class="btn-ghost" data-act="newGame">Ván mới · New game</button></div>`;
 }
+function roleDetailHtml(k, withNarr){
+  const R = ROLES[k] || ROLES['dan-thuong']; const D = ROLE_DETAIL[k] || {}; const col = TEAMS[R[2]][2];
+  return `<div class="rd"><div class="row" style="gap:10px"><div class="ico" style="border-color:${col}">${icon(R[3],col,20)}</div>
+    <div><b style="color:${col}">${esc(R[0])}</b> <span class="en">${esc(R[1])} · ${esc(TEAMS[R[2]][0])}</span></div></div>
+    <div style="margin-top:6px">${esc(R[4])}</div><div class="en" style="font-style:italic">${esc(R[5])}</div>
+    <dl>${D.call?`<dt>Khi nào gọi</dt><dd>${esc(D.call)}</dd>`:''}${withNarr&&D.narr?`<dt>Cách xử lý</dt><dd>${esc(D.narr)}</dd>`:''}${!withNarr&&D.narr?`<dt>Cách hoạt động</dt><dd>${esc(D.narr)}</dd>`:''}${D.tip?`<dt>Mẹo</dt><dd>${esc(D.tip)}</dd>`:''}</dl></div>`;
+}
+function rulesHtml(forNarrator){
+  return RULES.filter(([t])=>forNarrator || !/quản trò/i.test(t)).map(([t,items],i)=>`<details class="rule" ${i<2&&!forNarrator?'open':''}><summary>${esc(t)}</summary><ul>${items.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></details>`).join('');
+}
+function allRolesHtml(withNarr, keys){
+  return ['W','S','X','T'].map(g=>{ const ks = (keys||Object.keys(ROLES)).filter(k=>ROLES[k][2]===g); if (!ks.length) return '';
+    return `<details class="rule"><summary><span style="color:${TEAMS[g][2]}">${TEAMS[g][0]}</span>&nbsp;<span class="en">${TEAMS[g][1]} · ${ks.length}</span></summary>${ks.map(k=>roleDetailHtml(k, withNarr)).join('')}</details>`; }).join('');
+}
+function adminRules(r){
+  const inPlay = r.status==='playing' ? [...new Set(r.players.map(p=>p.role))] : null;
+  return `${inPlay ? `<div class="card"><div class="grp-title">Vai trong ván này · Roles in play</div>${inPlay.map(k=>roleDetailHtml(k,true)).join('')}</div>` : ''}
+    <div class="card"><div class="grp-title">Thứ tự gọi đêm đầy đủ · Full night order</div>
+      ${NIGHT.map((s,i)=>`<div class="rd"><b>${i+1}. ${esc(s.vi)}</b>${s.first?' <span class="pill" style="background:var(--gold)">Đêm đầu</span>':''}${s.nightEq?' <span class="pill" style="background:var(--swap)">Đêm '+s.nightEq+'</span>':''}<div class="say">${esc(s.say||'')}</div></div>`).join('')}
+    </div>
+    <div class="card"><div class="grp-title">Ban ngày · Day</div>${DAY.map((s,i)=>`<div class="rd"><b>${i+1}. ${esc(s.vi)}</b><div class="say">${esc(s.say||'')}</div></div>`).join('')}</div>
+    <div class="stack">${rulesHtml(true)}</div>
+    <div class="grp-title" style="margin-top:8px">Tất cả ${Object.keys(ROLES).length} vai · All roles</div>
+    <div class="stack">${allRolesHtml(true)}</div>`;
+}
+function playerRules(m){
+  return `<div class="stack">
+    ${m.role ? `<div class="card"><div class="grp-title">Vai của bạn · Your role</div>${roleDetailHtml(m.role,false)}</div>` : ''}
+    ${rulesHtml(false)}
+    <div class="grp-title" style="margin-top:8px">Các vai trong trò chơi · All roles</div>
+    <div class="stack">${allRolesHtml(false)}</div>
+  </div>`;
+}
 function holders(r, roles){ return r.players.filter(p=>roles.includes(p.role)); }
 function adminNight(r){
   if (r.status!=='playing') return `<div class="card muted">Chưa chia bài.</div>`;
   const L = S.local; const night = L.night;
   const steps = NIGHT.filter(s => (s.first ? night===1 : true) && (!s.notFirst || night>1) && (!s.nightEq || night===s.nightEq))
-    .map((s,i)=>({ s, i:NIGHT.indexOf(s), hs:holders(r, s.roles) })).filter(x=>x.hs.length);
+    .map(s=>({ s, i:NIGHT.indexOf(s), hs: s.roles ? holders(r, s.roles) : null })).filter(x=>!x.hs || x.hs.length);
   const dsteps = DAY.map((s,i)=>({ s, i, hs: s.roles ? holders(r, s.roles) : null })).filter(x=>!x.hs || x.hs.length);
   const ck = L.checks['n'+night] || {}; const dk = L.checks['d'+night] || {};
   const who = hs => hs.map(p=>`<span style="${p.alive?'':'text-decoration:line-through;opacity:.6'}">${p.seat}·${esc(p.name)} (${esc(roleName(p.role))})</span>`).join(', ');
@@ -607,12 +714,12 @@ function adminNight(r){
     </div>
     <div class="card"><div class="grp-title">Ban đêm · Night</div>
       ${steps.map(({s,i,hs})=>`<label class="ck ${ck[i]?'done':''}"><input type="checkbox" data-ck="n${night}" data-i="${i}" ${ck[i]?'checked':''}>
-        <div><div class="ckt">${esc(s.vi)}</div><div class="who">${who(hs)}${allDead(hs)?' · đã chết, vẫn gọi giả':''}</div></div></label>`).join('')}
+        <div><div class="ckt">${esc(s.vi)}</div>${hs?`<div class="who">${who(hs)}${allDead(hs)?' · đã chết, vẫn gọi giả':''}</div>`:''}<div class="say">${esc(s.say||'')}</div></div></label>`).join('')}
       <div style="margin-top:12px"><label for="nnote">Ghi chú đêm ${night} (Sói cắn ai, Bảo Vệ giữ ai…)</label><textarea id="nnote" rows="3" data-nnote="${night}">${esc(L.notes['n'+night]||'')}</textarea></div>
     </div>
     <div class="card"><div class="grp-title">Ban ngày ${night} · Day</div>
       ${dsteps.map(({s,i,hs})=>`<label class="ck ${dk[i]?'done':''}"><input type="checkbox" data-ck="d${night}" data-i="${i}" ${dk[i]?'checked':''}>
-        <div><div class="ckt">${esc(s.vi)}</div>${hs?`<div class="who">${who(hs)}</div>`:''}</div></label>`).join('')}
+        <div><div class="ckt">${esc(s.vi)}</div>${hs?`<div class="who">${who(hs)}</div>`:''}<div class="say">${esc(s.say||'')}</div></div></label>`).join('')}
       <div style="margin-top:12px"><label for="dnote">Ghi chú ngày ${night}</label><textarea id="dnote" rows="2" data-nnote="d${night}">${esc(L.notes['nd'+night]||'')}</textarea></div>
       <button class="btn-gold" style="margin-top:12px;width:100%" data-act="nightNext">Sang đêm ${night+1} · Next night</button>
     </div>`;
@@ -663,6 +770,7 @@ function bind(){
 }
 const actions = {
   resumeAdmin(){ go('admin'); },
+  toggleRules(){ S.showRules = !S.showRules; render(); },
   suggest(){ S.deck = suggest(S.room.players.length); render(); },
   async deal(){ const roles = deckList(S.deck); if (await adminAct('deal',{roles, deck:S.deck})){ S.tab='game'; render(); toast('Đã chia bài'); } },
   async newGame(){ if (await adminAct('newGame')){ S.tab='roles'; S.deck = suggest(S.room.players.length); render(); } },
