@@ -145,7 +145,7 @@ const ROLES = {
   'soi-an-chay': ['Sói Ăn Chay','Fruit Brute','W','M12 7c-3-2-8-1-8 5s4 9 6 9c1 0 1.5-.5 2-.5s1 .5 2 .5c2 0 6-3 6-9s-5-7-8-5z M12 7c0-2 1-4 3-5','Thức cùng bầy Sói. Nếu bạn là con Sói cuối cùng còn sống, bạn không được cắn ai.','Wolf. If you are the last wolf alive, you cannot kill.'],
   'phap-su-soi': ['Pháp Sư Sói','Sorceress','W','M12 2l6 15H6z M3 17h18 M12 9l.7 1.4 1.5.2-1.1 1 .3 1.5-1.4-.7-1.4.7.3-1.5-1.1-1 1.5-.2z','Phe Sói nhưng thức riêng. Mỗi đêm chỉ một người, Quản trò báo đó có phải Tiên Tri không.','Wolf team, wakes alone. Each night, check if a player is the Seer.'],
   'ke-phan-boi': ['Kẻ Phản Bội','Minion','W','M3 8c3-2 6-2 9 0 3-2 6-2 9 0 0 6-3 10-9 10S3 14 3 8z M7 11h3 M14 11h3','Biết ai là Sói nhưng không thức cùng Sói. Tiên Tri soi thấy bạn là dân.','Knows the wolves but never wakes with them. The Seer sees a villager.'],
-  'nanh-soi': ['Nanh Sói','Fang Face','W', WOLF+' M9 16l1 3 1-3 M13 16l1 3 1-3','Thức cùng bầy Sói. Khi bầy cắn người ngồi gần bạn nhất, bạn phải gõ leng keng (gõ ly, chìa khóa) cho cả làng nghe.','Wakes with the wolves. When the victim is the player sitting nearest you, you must make a metal clinking sound.'],
+  'nanh-soi': ['Nanh Sói','Fang Face','W', WOLF+' M9 16l1 3 1-3 M13 16l1 3 1-3','Thức cùng bầy Sói. Khi bầy cắn một trong hai người ngồi ngay cạnh bạn, sáng ra bạn phải gõ leng keng (gõ ly, chìa khóa) cho cả làng nghe.','Wakes with the wolves. When the victim is the player sitting nearest you, you must make a metal clinking sound.'],
   'ma-ca-rong': ['Ma Cà Rồng','Vampire','V','M4 5c3 1 5 3 8 3s5-2 8-3l-2 9c-1 4-3 7-6 7s-5-3-6-7z M9 11h.01 M15 11h.01 M10 15l1 2 1-2 M12 15l1 2 1-2','Phe thứ ba. Mỗi đêm cùng các Ma Cà Rồng chọn một nạn nhân; người đó chết vào lúc chạng vạng hôm sau. Sói không giết được bạn.','Third team. Each night the vampires pick a victim, who dies at dusk the next day. Wolves cannot kill you.'],
   'soi-co-don': ['Sói Cô Đơn','Lone Wolf','S','M4 6l3 5 5-2 5 2 3-5-1 8-3 5-4 3-4-3-3-5z M18 1a3 3 0 1 0 4 4 2.5 2.5 0 0 1-4-4z','Thức và cắn cùng bầy Sói, nhưng chỉ thắng khi là người cuối cùng còn sống.','Kills with the wolves, but wins only as the last one alive.'],
   'chan-doi': ['Chán Đời','Tanner','S','M7 15a4 4 0 1 1 1-7.9A5 5 0 0 1 18 8a3.5 3.5 0 0 1 0 7z M8 18l-1 3 M12 18l-1 3 M16 18l-1 3','Bạn chỉ thắng nếu bị dân làng treo cổ.','You win only if the village lynches you.'],
@@ -168,7 +168,7 @@ const ROLES = {
   'sinh-doi': ['Sinh Đôi','Mason','T','M8 4a3 3 0 1 0 0 6 3 3 0 1 0 0-6z M16 4a3 3 0 1 0 0 6 3 3 0 1 0 0-6z M2 21v-3a5 5 0 0 1 10 0v3 M12 21v-3a5 5 0 0 1 10 0v3','Đêm đầu thức dậy nhận mặt các Sinh Đôi khác. Hai bạn chắc chắn là dân.','Night 1, wake and meet the other Mason. You are both villagers.'],
   'thi-truong': ['Thị Trưởng','Mayor','T','M7 4h10v11H7z M3 15h18v3H3z M7 11h10','Phiếu treo cổ của bạn được tính gấp đôi.','Your lynch vote counts twice.'],
   'phu-thuy-gia': ['Phù Thủy Già','Old Hag','T','M20 3L9 14 M9 14l-6 2 2 4 4 2 2-6z','Mỗi đêm đuổi một người khỏi làng: hôm sau họ không được nói hay bỏ phiếu.','Each night banish a player: they sit out the next day.'],
-  'ong-gia': ['Ông Già','Old Man','T','M6 2h12 M6 22h12 M7 2c0 6 10 6 10 10S7 16 7 22 M17 2c0 6-10 6-10 10s10 4 10 10','Bạn chết vào đêm thứ (số Sói còn sống + 1).','You die on the night equal to the number of wolves + 1.'],
+  'ong-gia': ['Ông Già','Old Man','T','M6 2h12 M6 22h12 M7 2c0 6 10 6 10 10S7 16 7 22 M17 2c0 6-10 6-10 10s10 4 10 10','Bạn chết vào đêm đầu tiên mà số thứ tự đêm lớn hơn số Sói còn sống.','You die on the first night whose number is greater than the number of living wolves.'],
   'tham-tu': ['Thám Tử','Investigator','T','M10 3a7 7 0 1 0 0 14 7 7 0 1 0 0-14z M15 15l6 6','Một lần trong ván, chỉ một người: biết trong người đó và hai người ngồi cạnh có Sói không.','Once per game, learn if a player or either neighbor is a wolf.'],
   'nguoi-yeu-hoa-binh': ['Người Yêu Hòa Bình','Pacifist','T','M12 2a10 10 0 1 0 0 20 10 10 0 1 0 0-20z M12 2v20 M12 12l-7 7 M12 12l7 7','Bạn luôn phải bỏ phiếu tha cho người bị đưa ra xử.','You must always vote to spare the accused.'],
   'thay-tu': ['Thầy Tu','Priest','T','M12 2v20 M6 8h12','Một lần trong ván, ban đêm bảo vệ một người khỏi bị giết.','Once per game, protect a player from being killed.'],
@@ -185,7 +185,7 @@ const ROLES = {
   'bao-ve-bai-xe': ['Bảo Vệ Bãi Xe','Parking Attendant','T','M3 7h18v4a2 2 0 0 0 0 4v4H3v-4a2 2 0 0 0 0-4z M9 7v12','Mỗi đêm giữ xe cho một người. Nếu đêm đó họ chết, bạn biết ai ra tay: Sói, Ma Cà Rồng, Phù Thủy hay phe khác.','Each night mind one player\'s bike. If they die that night, you learn who did it: wolves, vampires, the Witch or someone else.'],
   'soi-pha-che': ['Sói Pha Chế','Mixologist Wolf','W','M4 3l3 6 5-2 5 2 3-6-1 9-3 6-4 3-4-3-3-6z M9 13h.01 M15 13h.01 M9 21h6','Thức cùng bầy Sói. Một lần trong ván "pha nhầm ly": đêm đó Tiên Tri soi ai cũng nhận kết quả ngược lại.','Wakes with the wolves. Once per game "mix the wrong drink": that night the Seer gets the opposite result.'],
   'ke-quyt-tien': ['Kẻ Quỵt Tiền','Bill Dodger','S','M6 2h12v20l-3-2-3 2-3-2-3 2z M9 7h6 M9 11h6 M9 15h3','Bạn không theo phe nào. Còn sống đến khi ván kết thúc là thắng, bất kể phe nào thắng.','You belong to no side. Survive until the game ends and you win, whoever else wins.'],
-  'chu-quan': ['Chủ Quán Cà Phê','Café Owner','T','M4 8h13v7a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5z M17 10h2a2 2 0 0 1 0 4h-2 M8 2v3 M12 2v3','Mỗi đêm mời một người ly cà phê sữa đá: họ thức trắng và mất chức năng đêm đó.','Each night serve one player iced coffee: they lose their power tonight.'],
+  'chu-quan': ['Chủ Quán Cà Phê','Café Owner','T','M4 8h13v7a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5z M17 10h2a2 2 0 0 1 0 4h-2 M8 2v3 M12 2v3','Mỗi đêm mời một người ly cà phê sữa đá: đêm đó họ mất chức năng (Sói được mời thì không được cắn cùng bầy).','Each night serve one player iced coffee: they lose their power tonight.'],
   'dan-thuong': ['Dân Thường','Villager','T','M3 11l9-8 9 8 M5 9v12h14V9 M10 21v-6h4v6','Không có chức năng ban đêm. Ban ngày tìm ra Sói và treo cổ chúng.','No night power. By day, find the wolves and lynch them.']
 };
 const TEAMS = { W:['Phe Sói','Wolf',C.W], V:['Ma Cà Rồng','Vampire',C.V], S:['Phe riêng','Solo',C.S], X:['Đổi phe','Swap',C.X], T:['Phe Làng','Village',C.T] };
@@ -193,7 +193,7 @@ const GROUPS = ['W','V','S','X','T'];
 const SAIGONESEE = ['chu-quan','nguoi-pha-phin','xe-om','ba-tam','dai-gia','thay-boi','bao-ve-bai-xe','soi-pha-che','ke-quyt-tien'];
 // số lá tối đa trong bộ thẻ in (app vẫn cho chọn nhiều hơn)
 const DECK_MAX = { 'soi':6, 'sinh-doi':2, 'dan-thuong':10 };
-const WOLF_PACK = ['soi','soi-con','soi-tuyet','soi-an-chay','soi-co-don','nanh-soi'];
+const WOLF_PACK = ['soi','soi-con','soi-tuyet','soi-an-chay','soi-co-don','nanh-soi','soi-pha-che'];
 const VAMPS = ['ma-ca-rong'];
 // cờ trạng thái riêng của từng vai (quản trò tick)
 const ROLE_FLAGS = {
@@ -231,7 +231,7 @@ const NIGHT = [
   { roles:['tien-tri-hao-quang'], vi:'Tiên Tri Hào Quang soi vai đặc biệt', en:'Aura Seer checks a player', say:'"Tiên Tri Hào Quang mở mắt, soi ai?" Gật nếu người đó có vai đặc biệt (không phải Sói thường hay Dân Thường).' },
   { roles:['phap-su-soi'], vi:'Pháp Sư Sói tìm Tiên Tri', en:'Sorceress looks for the Seer', say:'"Pháp Sư Sói mở mắt, soi ai?" Gật nếu người đó là Tiên Tri. "Pháp Sư Sói nhắm mắt."' },
   { roles:['phu-thuy-gia'], vi:'Phù Thủy Già đuổi một người khỏi làng ngày mai', en:'Old Hag banishes a player', say:'"Phù Thủy Già mở mắt, đuổi ai khỏi làng ngày mai?" Ghi vào ghi chú; sáng ra người đó ngồi ngoài, không nói, không bỏ phiếu.' },
-  { roles:['nguoi-phu-phep'], vi:'Người Phù Phép bịt miệng một người ngày mai', en:'Spellcaster silences a player', say:'"Người Phù Phép mở mắt, bịt miệng ai?" Sáng ra người đó không được nói (vẫn bỏ phiếu bằng tay).' },
+  { roles:['nguoi-phu-phep'], vi:'Người Phù Phép bịt miệng một người ngày mai', en:'Spellcaster silences a player', say:'"Người Phù Phép mở mắt, bịt miệng ai?" Sáng ra người đó không được nói (vẫn bỏ phiếu trên điện thoại).' },
   { roles:['ke-pha-roi'], vi:'Kẻ Phá Rối (một lần): hôm sau treo cổ 2 người?', en:'Troublemaker (once)', say:'"Kẻ Phá Rối mở mắt, có muốn gây rối ngày mai không?" Gật = ngày mai bỏ phiếu treo cổ 2 lần. Tick "Đã dùng".' },
   { roles:['truong-giao-phai'], vi:'Trưởng Giáo Phái chiêu mộ một người', en:'Cult Leader recruits', say:'"Trưởng Giáo Phái mở mắt, chiêu mộ ai?" Ghi tên vào ghi chú (người được chiêu mộ không được báo).' },
   { roles:['con-ma'], notFirst:true, vi:'Con Ma viết một gợi ý', en:'Ghost writes a clue', say:'Đưa Con Ma giấy bút (hoặc nhắn quản trò): viết một chữ cái hoặc một từ gợi ý, không viết tên. Sáng ra đọc cho cả làng.' },
@@ -239,7 +239,7 @@ const NIGHT = [
   { vi:'Trời sáng', en:'Dawn', say:'"Trời sáng rồi, cả làng mở mắt." Chuyển sang phần Ban ngày.' }
 ];
 const DAY = [
-  { vi:'Báo ai đã chết đêm qua', en:'Announce the dead', say:'"Đêm qua, [tên] đã chết." Không nói vai, trừ khi bàn chơi chọn lật bài người chết. Bấm Loại ở tab Ván. Thợ Săn chết thì cho bắn ngay; người trong cặp đôi chết thì người kia chết theo.' },
+  { vi:'Báo ai đã chết đêm qua', en:'Announce the dead', say:'"Đêm qua, [tên] đã chết." Không nói vai, trừ khi bàn chơi chọn lật bài người chết. Bấm Loại ở tab Ván. Thợ Săn chết thì cho bắn ngay; người trong cặp đôi chết thì người kia chết theo. Người Cứng Cỏi bị cắn đêm trước thì chết sáng nay.' },
   { roles:['con-ma'], vi:'Đọc gợi ý của Con Ma', en:'Read the Ghost clue', say:'Đọc to gợi ý Con Ma viết đêm qua.' },
   { roles:['phu-thuy-gia','nguoi-phu-phep'], vi:'Người bị đuổi ngồi ngoài, người bị bịt miệng không nói', en:'Banished sit out, silenced stay quiet', say:'Gọi tên người bị Phù Thủy Già đuổi và người bị Người Phù Phép bịt miệng.' },
   { vi:'Thảo luận', en:'Discuss', say:'Mọi người còn sống thảo luận, tố cáo, bào chữa. Có thể đặt giờ 3–5 phút cho bàn 50 người.' },
@@ -252,12 +252,12 @@ const DAY = [
 // chi tiết từng vai: call = khi nào được gọi, narr = quản trò làm gì, tip = mẹo cho người cầm vai
 const ROLE_DETAIL = {
   'soi': { call:'Mỗi đêm, cùng bầy Sói.', narr:'Đêm đầu cho bầy Sói nhận mặt nhau rồi chọn người cắn. Sói phải thống nhất; không thống nhất thì đêm đó không ai chết.', tip:'Ban ngày giả làm dân. Đừng bênh đồng bọn quá lộ, đôi khi tố cáo nhẹ một con Sói khác để lấy lòng tin.' },
-  'soi-con': { call:'Mỗi đêm, cùng bầy Sói.', narr:'Khi Sói Con chết, đêm kế tiếp cho bầy Sói chọn 2 nạn nhân.', tip:'Bạn chết thì bầy được trả thù gấp đôi, nên đôi khi để bị nghi cũng có lợi.' },
+  'soi-con': { call:'Mỗi đêm, cùng bầy Sói.', narr:'Khi Sói Con chết, đêm kế tiếp cho bầy Sói chọn 2 nạn nhân: mở lượt Sói trên điện thoại 2 lần, mỗi lần một người.', tip:'Bạn chết thì bầy được trả thù gấp đôi, nên đôi khi để bị nghi cũng có lợi.' },
   'soi-tuyet': { call:'Đêm đầu chọn bạn đồng hành; sau đó thức cùng bầy Sói.', narr:'Ghi bạn đồng hành vào ghi chú. Bạn đồng hành chết vì bất kỳ lý do gì thì Sói Tuyệt chết theo.', tip:'Hãy giữ bạn đồng hành sống: bênh họ khi bị nghi.' },
   'soi-an-chay': { call:'Mỗi đêm, cùng bầy Sói.', narr:'Nếu chỉ còn Sói Ăn Chay là Sói, gọi dậy nhưng không được cắn ai.', tip:'Bạn là Sói nhưng không thể tự mình kết thúc ván: cần đồng bọn sống.' },
   'phap-su-soi': { call:'Mỗi đêm, thức riêng (không thức cùng bầy Sói).', narr:'Gật nếu người được chỉ là Tiên Tri. Sói không biết Pháp Sư là ai; Tiên Tri soi Pháp Sư thấy không phải Sói.', tip:'Tìm ra Tiên Tri rồi khéo léo hướng cả làng treo cổ họ.' },
   'ke-phan-boi': { call:'Chỉ đêm đầu, mở mắt xem ai là Sói.', narr:'Sói giơ ngón cái khi Kẻ Phản Bội mở mắt. Sói không biết Kẻ Phản Bội. Tiên Tri soi thấy là dân. Bạn thắng cùng phe Sói.', tip:'Bạn có thể nhận là Tiên Tri hay vai quan trọng để làm rối dân làng và che cho Sói.' },
-  'nanh-soi': { call:'Mỗi đêm, cùng bầy Sói.', narr:'Khi nạn nhân của bầy là người ngồi gần Nanh Sói nhất, sáng ra nhắc Nanh Sói gõ leng keng (gõ ly hoặc chìa khóa) trước khi báo người chết.', tip:'Tiếng leng keng làm lộ hướng của bạn: cố để bầy cắn người ngồi xa.' },
+  'nanh-soi': { call:'Mỗi đêm, cùng bầy Sói.', narr:'Khi nạn nhân của bầy là một trong hai người ngồi ngay cạnh Nanh Sói (theo số ghế), sáng ra nhắc Nanh Sói gõ leng keng (gõ ly hoặc chìa khóa) trước khi báo người chết.', tip:'Tiếng leng keng làm lộ hướng của bạn: cố để bầy cắn người ngồi xa.' },
   'ma-ca-rong': { call:'Mỗi đêm, cùng các Ma Cà Rồng, sau bầy Sói.', narr:'Ma Cà Rồng chọn một nạn nhân; không báo vào buổi sáng mà người đó chết vào lúc chạng vạng (cuối ngày, trước khi trời tối). Sói không giết được Ma Cà Rồng. Tổng số Sói + Ma Cà Rồng nên gần bằng số Sói bình thường.', tip:'Phe Ma Cà Rồng phải loại cả Sói lẫn dân làng mới thắng: để hai phe kia nghi nhau.' },
   'soi-co-don': { call:'Mỗi đêm, thức và cắn cùng bầy Sói.', narr:'Sói Cô Đơn không thắng cùng phe Sói; chỉ thắng khi là người cuối cùng còn sống.', tip:'Giúp bầy Sói lúc đầu, rồi tìm cách để chính đồng bọn bị treo cổ.' },
   'chan-doi': { call:'Không được gọi ban đêm.', narr:'Bị dân làng treo cổ là thắng ngay, ván kết thúc. Bị Sói cắn chết thì thua.', tip:'Hành động khả nghi vừa đủ để bị treo, nhưng đừng lộ là cố tình.' },
@@ -271,7 +271,7 @@ const ROLE_DETAIL = {
   'tien-tri-hao-quang': { call:'Mỗi đêm.', narr:'Gật nếu người được chỉ có vai đặc biệt (bất kỳ vai nào trừ Sói thường và Dân Thường).', tip:'Kết hợp với lời khai ban ngày để lật tẩy người nói dối về vai.' },
   'bao-ve': { call:'Mỗi đêm, trước bầy Sói.', narr:'Người được bảo vệ không chết vì Sói đêm đó. Không chọn cùng một người 2 đêm liền. Được tự bảo vệ (tùy bàn).', tip:'Đoán xem Sói sẽ nhắm ai, thường là người vừa nói nhiều hoặc tự nhận Tiên Tri.' },
   'than-tinh-yeu': { call:'Chỉ đêm đầu.', narr:'Tick ♥ cho 2 người. Một người chết thì người kia chết theo. Cặp đôi khác phe thắng nếu chỉ còn 2 người họ.', tip:'Được chọn chính mình. Cặp đôi nên âm thầm bảo vệ nhau.' },
-  'nguoi-benh': { call:'Không được gọi ban đêm.', narr:'Nếu Sói cắn chết Người Bệnh, đêm kế tiếp gọi bầy Sói nhưng không cho cắn.', tip:'Bị Sói cắn cũng giúp làng được một đêm yên.' },
+  'nguoi-benh': { call:'Không được gọi ban đêm.', narr:'Nếu Sói cắn chết Người Bệnh, đêm kế tiếp vẫn gọi bầy Sói mở mắt (để không lộ) nhưng không mở lượt Sói trên điện thoại.', tip:'Bị Sói cắn cũng giúp làng được một đêm yên.' },
   'con-ma': { call:'Từ đêm 2, mỗi đêm viết gợi ý.', narr:'Con Ma chết ngay đêm đầu (bấm Loại). Mỗi đêm cho viết 1 chữ cái hoặc 1 từ, không được viết tên. Ban ngày Con Ma không được nói.', tip:'Gợi ý ngắn mà rõ, ví dụ chữ cái đầu tên một con Sói.' },
   'tho-san': { call:'Không được gọi ban đêm.', narr:'Khi Thợ Săn chết (đêm hay ngày), lập tức cho chỉ một người chết theo, hoặc bắn lên trời.', tip:'Nếu sắp chết, bắn người bạn nghi nhất là Sói.' },
   'thang-ngoc': { call:'Không được gọi ban đêm.', narr:'Mỗi lần bỏ phiếu, Thằng Ngốc luôn phải giơ tay treo cổ.', tip:'Phiếu của bạn luôn là "treo", hãy dùng lời nói để hướng làng đúng người.' },
@@ -279,17 +279,17 @@ const ROLE_DETAIL = {
   'thieu-nu': { call:'Ban ngày, sau khi bỏ phiếu.', narr:'Sau khi có người bị treo, trước khi lật bài, hỏi Thiếu Nữ có muốn chết thay không.', tip:'Chết thay khi bạn tin người bị treo là dân quan trọng.' },
   'sinh-doi': { call:'Chỉ đêm đầu, nhận mặt nhau.', narr:'Các Sinh Đôi chắc chắn là dân và biết nhau. Không ai được gợi ý về Sinh Đôi ban ngày.', tip:'Hai bạn tin nhau tuyệt đối, có thể dẫn dắt làng.' },
   'thi-truong': { call:'Không được gọi ban đêm.', narr:'Khi bỏ phiếu treo cổ, phiếu Thị Trưởng tính 2.', tip:'Phiếu của bạn quyết định nhiều ván hòa, hãy cân nhắc kỹ.' },
-  'phu-thuy-gia': { call:'Mỗi đêm.', narr:'Người bị đuổi ngày hôm sau không được nói, không bỏ phiếu, không bị đề cử. Không được tự đuổi mình.', tip:'Đuổi người nói nhiều mà bạn nghi là Sói để làng bớt bị dắt mũi.' },
-  'ong-gia': { call:'Không được gọi ban đêm.', narr:'Ông Già chết vào đêm có số thứ tự bằng (số Sói còn sống + 1). Theo dõi để báo đúng đêm.', tip:'Thời gian có hạn, hãy dùng tiếng nói của mình sớm.' },
+  'phu-thuy-gia': { call:'Mỗi đêm.', narr:'Người bị đuổi ngày hôm sau không được nói, không bỏ phiếu, không bị đề cử. Không được tự đuổi mình. Khi mở bỏ phiếu trên điện thoại, chọn người đó ở ô “người bị đuổi” để khóa phiếu của họ. Gần giống Người Phù Phép: bàn chơi nên chọn 1 trong 2.', tip:'Đuổi người nói nhiều mà bạn nghi là Sói để làng bớt bị dắt mũi.' },
+  'ong-gia': { call:'Không được gọi ban đêm.', narr:'Mỗi đêm so sánh: nếu số thứ tự đêm lớn hơn số Sói còn sống, Ông Già chết đêm đó (ví dụ còn 2 Sói thì chết đêm 3). Bàn đông nhiều Sói thì Ông Già gần như Dân Thường, chỉ nên dùng khi ít Sói.', tip:'Thời gian có hạn, hãy dùng tiếng nói của mình sớm.' },
   'tham-tu': { call:'Mỗi đêm hỏi có dùng không; chỉ dùng được một lần.', narr:'Gật nếu người được chỉ hoặc một trong 2 người ngồi cạnh là Sói. Tick "Đã soi".', tip:'Chọn người ngồi giữa nhóm bạn nghi để thu hẹp vùng nghi ngờ.' },
   'nguoi-yeu-hoa-binh': { call:'Không được gọi ban đêm.', narr:'Mỗi lần bỏ phiếu, luôn bỏ phiếu tha cho người bị đưa ra xử.', tip:'Dùng lời nói để thuyết phục, vì phiếu của bạn luôn là "tha".' },
   'thay-tu': { call:'Mỗi đêm hỏi có dùng không; chỉ dùng được một lần.', narr:'Người được Thầy Tu bảo vệ không chết vì bất kỳ đòn giết nào đêm đó. Tick "Đã dùng quyền bảo vệ".', tip:'Để dành cho lúc Tiên Tri đã lộ diện.' },
-  'nguoi-phu-phep': { call:'Mỗi đêm.', narr:'Người bị bịt miệng ngày hôm sau không được nói (vẫn bỏ phiếu bằng tay). Không chọn cùng một người 2 lần trong ván.', tip:'Bịt miệng người đang dắt làng sai hướng.' },
+  'nguoi-phu-phep': { call:'Mỗi đêm.', narr:'Người bị bịt miệng ngày hôm sau không được nói (vẫn bỏ phiếu trên điện thoại). Không chọn cùng một người 2 lần trong ván. Gần giống Phù Thủy Già: bàn chơi nên chọn 1 trong 2.', tip:'Bịt miệng người đang dắt làng sai hướng.' },
   'nguoi-cung-coi': { call:'Không được gọi ban đêm.', narr:'Nếu Sói cắn Người Cứng Cỏi, họ không chết ngay mà chết vào đêm kế tiếp. Ghi chú lại để nhớ.', tip:'Bị cắn rồi thì còn một ngày: hãy nói hết những gì bạn biết.' },
   'ke-pha-roi': { call:'Mỗi đêm hỏi có dùng không; chỉ dùng được một lần.', narr:'Nếu dùng, ngày hôm sau làng bỏ phiếu treo cổ 2 lần. Tick "Đã dùng".', tip:'Dùng khi làng đang có 2 người bị nghi nặng.' },
   'phu-thuy': { call:'Mỗi đêm, sau bầy Sói.', narr:'Chỉ cho Phù Thủy người bị cắn. Bình cứu cứu người đó; bình độc giết một người bất kỳ. Mỗi bình một lần trong ván, dùng cả hai một đêm cũng được.', tip:'Đừng phí bình cứu sớm, trừ khi người bị cắn là vai quan trọng.' },
   'hoang-tu': { call:'Không được gọi ban đêm.', narr:'Nếu bị treo cổ, Hoàng Tử lật bài và được tha (một lần). Tick "Đã được tha".', tip:'Bạn khó bị treo, nên có thể mạnh dạn dẫn dắt.' },
-  'nguoi-pha-phin': { call:'Mỗi đêm, gần cuối (sau khi các vai khác đã thức).', narr:'Người Pha Phin chỉ một người. Gật nếu đêm nay người đó đã được gọi dậy và mở mắt (kể cả cùng bầy Sói), lắc nếu không.', tip:'Ai tự nhận là Tiên Tri hay Bảo Vệ mà phin báo không thức dậy là đang nói dối.' },
+  'nguoi-pha-phin': { call:'Mỗi đêm, gần cuối (sau khi các vai khác đã thức).', narr:'Người Pha Phin chỉ một người. Gật nếu đêm nay người đó đã được gọi dậy và mở mắt (kể cả cùng bầy Sói, kể cả khi bị Chủ Quán / Xe Ôm chặn chức năng nhưng vẫn mở mắt), lắc nếu không. Được mời cà phê không tính là thức dậy.', tip:'Ai tự nhận là Tiên Tri hay Bảo Vệ mà phin báo không thức dậy là đang nói dối.' },
   'xe-om': { call:'Mỗi đêm, ngay sau Chủ Quán.', narr:'Người được chở đêm nay không chết vì bất kỳ ai, nhưng khi gọi vai của họ thì lắc đầu (không làm được). Không chở cùng một người 2 đêm liền, không tự chở mình.', tip:'Chở người bạn tin là vai quan trọng vào đêm nguy hiểm, nhưng nhớ là họ mất lượt.' },
   'ba-tam': { call:'Đêm 2, 4, 6…', narr:'Bà Tám chỉ 2 người. Quản trò tự thêm 1 người thứ ba (nên chọn người ngồi gần hoặc đang bị bàn tán để tin đồn khó đoán). Sáng ra đọc 3 tên theo thứ tự xáo trộn: "Bà Tám nghe đồn trong [tên], [tên] và [tên] CÓ / KHÔNG có Sói." Không nói ai là Bà Tám, không nói tên nào là tên thêm vào.', tip:'Chỉ bạn biết tên nào là tên quản trò thêm vào: dùng điều đó để lọc tin đồn.' },
   'dai-gia': { call:'Không được gọi ban đêm.', narr:'Một lần trong ván, trước khi bỏ phiếu, Đại Gia lật bài "bao cả quán": hôm đó không ai bị treo cổ. Tick "Đã bao quán".', tip:'Để dành cho ngày làng sắp treo nhầm một người bạn tin là dân.' },
@@ -297,14 +297,14 @@ const ROLE_DETAIL = {
   'bao-ve-bai-xe': { call:'Mỗi đêm, sau Phù Thủy.', narr:'Bảo Vệ Bãi Xe chỉ một người. Nếu đêm đó người đó chết, cho biết thủ phạm: chỉ Sói, Ma Cà Rồng, Phù Thủy hoặc lắc tay (khác). Nếu không chết, lắc đầu.', tip:'Giữ xe cho người bạn đoán Sói sẽ nhắm, để nếu họ chết bạn biết chắc là Sói.' },
   'soi-pha-che': { call:'Mỗi đêm, cùng bầy Sói.', narr:'Một lần trong ván, Sói Pha Chế ra hiệu "pha nhầm ly" khi bầy thức. Đêm đó Tiên Tri soi ai thì quản trò trả lời ngược. Tick "Đã pha nhầm ly".', tip:'Dùng khi bạn đoán Tiên Tri sắp soi trúng một con Sói.' },
   'ke-quyt-tien': { call:'Không được gọi ban đêm.', narr:'Kẻ Quỵt Tiền thắng (cùng phe thắng khác) nếu còn sống khi ván kết thúc.', tip:'Đừng gây chú ý: ai cũng có thể muốn treo bạn.' },
-  'chu-quan': { call:'Mỗi đêm, đầu tiên.', narr:'Người được mời cà phê mất chức năng đêm đó: khi gọi vai của họ, quản trò lắc đầu báo không làm được (Sói được mời thì bầy vẫn cắn bằng những con còn lại).', tip:'Mời người bạn nghi là Sói hoặc vai nguy hiểm của phe khác.' },
+  'chu-quan': { call:'Mỗi đêm, đầu tiên.', narr:'Người được mời cà phê mất chức năng đêm đó: khi gọi vai của họ, quản trò lắc đầu báo không làm được (Sói được mời thì quản trò chạm tên Sói đó để chặn trước khi mở lượt Sói trên điện thoại; bầy vẫn cắn bằng những con còn lại).', tip:'Mời người bạn nghi là Sói hoặc vai nguy hiểm của phe khác.' },
   'dan-thuong': { call:'Không được gọi ban đêm.', narr:'Không có chức năng.', tip:'Quan sát kỹ ai nói dối, ai bênh ai. Phiếu của bạn là vũ khí của làng.' }
 };
 const RULES = [
   ['Mục tiêu · Goal', ['Phe Làng tìm và treo cổ hết Sói. Phe Sói âm thầm giết dân đến khi Sói bằng số dân còn lại. Một số vai phe riêng có cách thắng riêng.']],
   ['Chuẩn bị · Setup', ['Quản trò tạo phòng, đọc mã PIN. Mọi người quét mã QR, nhập PIN và tên.','Quản trò chọn bộ vai (bấm Gợi ý) rồi Chia bài. Mỗi điện thoại nhận một vai bí mật và một số ghế.','Mọi người ngồi thành vòng tròn theo số ghế. Giữ ngón tay lên thẻ để xem vai, không cho ai xem.','Luôn có Tiên Tri và ít nhất 1 Sói. Quản trò không tính là người chơi.']],
   ['Ban đêm · Night', ['Quản trò nói "Cả làng nhắm mắt". Ai cũng nhắm mắt, cúi đầu, giữ im lặng.','Quản trò gọi từng vai theo thứ tự (tab Đêm/Ngày). Vai được gọi mở mắt, ra hiệu bằng tay, không nói.','Quản trò gọi cả vai đã chết hoặc không có trong ván, đợi vài giây như thường để không ai đoán được.','Lượt Sói trên điện thoại: quản trò bấm Mở lượt Sói, mỗi con Sói chạm vào tên người muốn cắn. Cắn chỉ thành công khi đủ tỉ lệ quản trò chọn (quá bán, 2/3 bầy hoặc cả bầy) chọn cùng một người; không đủ thì đêm đó Sói không cắn được ai.']],
-  ['Ban ngày · Day', ['Cả làng mở mắt. Quản trò báo ai đã chết đêm qua (không nói vai).','Mọi người còn sống thảo luận, tố cáo, bào chữa. Ai cũng có thể nói dối về vai của mình.','Đề cử người bị nghi; người đó nói một câu bào chữa. Quản trò bấm Mở bỏ phiếu, mỗi người còn sống tự chọn một tên (hoặc Không treo ai) trên điện thoại. Ai được quá nửa số người còn sống chọn thì bị treo cổ; không ai đủ thì không ai chết. Thị Trưởng tính 2 phiếu. Phiếu công khai: ai cũng thấy ai bầu ai.','Sau đó trời tối, sang đêm mới.']],
+  ['Ban ngày · Day', ['Cả làng mở mắt. Quản trò báo ai đã chết đêm qua (không nói vai).','Mọi người còn sống thảo luận, tố cáo, bào chữa. Ai cũng có thể nói dối về vai của mình.','Đề cử người bị nghi; người đó nói một câu bào chữa. Quản trò bấm Mở bỏ phiếu, mỗi người còn sống tự chọn một tên (hoặc Không treo ai) trên điện thoại. Ai được quá nửa số người còn sống chọn thì bị treo cổ; không ai đủ thì không ai chết. Thị Trưởng tính 2 phiếu. Người bị Phù Thủy Già đuổi không được bỏ phiếu và không tính vào số người. Phiếu công khai: ai cũng thấy ai bầu ai.','Sau đó trời tối, sang đêm mới.']],
   ['Người đã chết · The dead', ['Điện thoại báo "Bạn đã chết". Người chết không được nói, không ra hiệu, không bỏ phiếu đến hết ván.','Không lật bài người chết, trừ khi cả bàn đồng ý chơi kiểu lật bài.']],
   ['Điều kiện thắng · Winning', ['Phe Làng: không còn Sói nào.','Phe Sói: số Sói bằng hoặc hơn số người còn lại.','Sói Cô Đơn: là người cuối cùng còn sống. Chán Đời: bị dân làng treo cổ. Du Côn: 2 mục tiêu đều chết, mình còn sống. Trưởng Giáo Phái: mọi người còn sống đều vào giáo phái.','Cặp đôi khác phe: chỉ còn lại hai người họ.','Ma Cà Rồng (nếu có): phải loại hết cả Sói lẫn dân làng; Sói cũng phải loại cả Ma Cà Rồng mới thắng.','Kẻ Quỵt Tiền: còn sống khi ván kết thúc.']],
   ['Luật cho người chơi · Player etiquette', ['Không mở mắt khi chưa được gọi. Không cho người khác xem điện thoại.','Không thề thốt, không chụp màn hình thẻ bài.','Khi nhắm mắt, giữ tay yên để không gây tiếng động lộ vai.']],
@@ -342,7 +342,7 @@ const NIGHT_SAY_EN = [
   '"Aura Seer, open your eyes. Who do you check?" Nod if they have a special role (not a plain Werewolf or Villager).',
   '"Sorceress, open your eyes. Who do you check?" Nod if they are the Seer. "Sorceress, close your eyes."',
   '"Old Hag, open your eyes. Who leaves the village tomorrow?" Write it down; in the morning that player sits out: no talking, no voting.',
-  '"Spellcaster, open your eyes. Who is silenced tomorrow?" That player cannot speak tomorrow (can still vote by hand).',
+  '"Spellcaster, open your eyes. Who is silenced tomorrow?" That player cannot speak tomorrow (can still vote on the phone).',
   '"Troublemaker, open your eyes. Cause trouble tomorrow?" Nod = two lynch votes tomorrow. Tick "Used".',
   '"Cult Leader, open your eyes. Who do you recruit?" Write it down (the recruit is not told).',
   'Give the Ghost paper (or let them text you): one letter or word as a clue, no names. Read it out in the morning.',
@@ -350,7 +350,7 @@ const NIGHT_SAY_EN = [
   '"Morning comes, everyone open your eyes." Go to the Day steps.'
 ];
 const DAY_SAY_EN = [
-  '"Last night, [name] died." Do not reveal the role unless your table plays with reveals. Press Out in the Game tab. If the Hunter dies, let them shoot; if a lover dies, the other dies too.',
+  '"Last night, [name] died." Do not reveal the role unless your table plays with reveals. Press Out in the Game tab. If the Hunter dies, let them shoot; if a lover dies, the other dies too. A Tough Guy bitten the night before dies this morning.',
   'Read out the clue the Ghost wrote last night.',
   'Name the player banished by the Old Hag and the one silenced by the Spellcaster.',
   'Living players discuss, accuse and defend. Use a 3–5 minute timer for a 50-player table.',
@@ -412,7 +412,7 @@ const DAILY_RULES = [
 ];
 const ROLE_DETAIL_EN = {
   'soi': { call:'Every night, with the pack.', narr:'On night 1 the pack meets, then picks a victim. Wolves must agree; no agreement means no kill that night.', tip:'Act like a villager by day. Do not defend your pack too openly; lightly accusing another wolf can earn trust.' },
-  'soi-con': { call:'Every night, with the pack.', narr:'When the Wolf Cub dies, let the pack pick 2 victims the next night.', tip:'Your death gives the pack double revenge, so being suspected can pay off.' },
+  'soi-con': { call:'Every night, with the pack.', narr:'When the Wolf Cub dies, let the pack pick 2 victims the next night: open the phone wolf turn twice, one victim each time.', tip:'Your death gives the pack double revenge, so being suspected can pay off.' },
   'soi-tuyet': { call:'Night 1 picks a companion; then wakes with the pack.', narr:'Write the companion down. If the companion dies for any reason, the Dire Wolf dies too.', tip:'Keep your companion alive: defend them when they are suspected.' },
   'soi-an-chay': { call:'Every night, with the pack.', narr:'If the Fruit Brute is the only wolf left, wake them but they cannot kill.', tip:'You are a wolf but cannot finish the game alone: you need your pack alive.' },
   'phap-su-soi': { call:'Every night, alone (not with the pack).', narr:'Nod if the player pointed at is the Seer. Wolves do not know the Sorceress; the Seer sees her as not a wolf.', tip:'Find the Seer, then steer the village into lynching them.' },
@@ -431,7 +431,7 @@ const ROLE_DETAIL_EN = {
   'tien-tri-hao-quang': { call:'Every night.', narr:'Nod if the player has a special role (anything except a plain Werewolf or Villager).', tip:'Combine with day claims to catch players lying about their role.' },
   'bao-ve': { call:'Every night, before the wolves.', narr:'The protected player cannot be killed by wolves that night. Not the same player 2 nights in a row. Self-protect depends on your table.', tip:'Guess who the wolves want: often whoever talked a lot or claimed Seer.' },
   'than-tinh-yeu': { call:'Night 1 only.', narr:'Tick ♥ for 2 players. If one dies, the other dies too. Lovers from different teams win if they are the last two.', tip:'You may pick yourself. Lovers should quietly protect each other.' },
-  'nguoi-benh': { call:'Never called at night.', narr:'If wolves kill the Diseased, call the wolves the next night but they cannot kill.', tip:'Even your death buys the village a quiet night.' },
+  'nguoi-benh': { call:'Never called at night.', narr:'If wolves kill the Diseased, the next night still call the wolves (so nothing is revealed) but do not open the phone wolf turn.', tip:'Even your death buys the village a quiet night.' },
   'con-ma': { call:'From night 2, writes a clue every night.', narr:'The Ghost dies on night 1 (press Out). Each night let them write one letter or word, never a name. The Ghost cannot talk by day.', tip:'Short, clear clues, like the first letter of a wolf name.' },
   'tho-san': { call:'Never called at night.', narr:'When the Hunter dies (night or day), let them point at one player to die too, or shoot the sky.', tip:'If you are about to die, shoot the player you suspect most.' },
   'thang-ngoc': { call:'Never called at night.', narr:'At every vote, the Village Idiot must raise a hand to lynch.', tip:'Your vote is always "lynch", so use your words to aim the village.' },
@@ -439,17 +439,17 @@ const ROLE_DETAIL_EN = {
   'thieu-nu': { call:'By day, after the vote.', narr:'After someone is lynched and before the reveal, ask the Martyr if she will die instead.', tip:'Die instead when you believe the lynched player is an important villager.' },
   'sinh-doi': { call:'Night 1 only, to meet each other.', narr:'Masons are surely villagers and know each other. Nobody may hint about the Masons by day.', tip:'Trust each other fully; you can lead the village.' },
   'thi-truong': { call:'Never called at night.', narr:'In a lynch vote, the Mayor counts as 2.', tip:'Your vote decides many close votes; use it carefully.' },
-  'phu-thuy-gia': { call:'Every night.', narr:'The banished player sits out the next day: no talking, no voting, cannot be nominated. Cannot banish herself.', tip:'Banish a loud player you suspect, so the village is not led astray.' },
-  'ong-gia': { call:'Never called at night.', narr:'The Old Man dies on the night whose number equals (living wolves + 1). Track it to announce the right night.', tip:'Your time is limited; speak up early.' },
+  'phu-thuy-gia': { call:'Every night.', narr:'The banished player sits out the next day: no talking, no voting, cannot be nominated. Cannot banish herself. When opening the phone vote, pick them in the “banished” box to lock their vote. Very close to the Spellcaster: use one or the other.', tip:'Banish a loud player you suspect, so the village is not led astray.' },
+  'ong-gia': { call:'Never called at night.', narr:'Each night compare: once the night number is greater than the number of living wolves, the Old Man dies that night (2 wolves left: dies night 3). With many wolves he is basically a Villager; use him only in small games.', tip:'Your time is limited; speak up early.' },
   'tham-tu': { call:'Asked every night; usable once.', narr:'Nod if the player or either neighbor is a wolf. Tick "Investigated".', tip:'Pick someone sitting between players you suspect to narrow things down.' },
   'nguoi-yeu-hoa-binh': { call:'Never called at night.', narr:'At every vote, always votes to spare the accused.', tip:'Persuade with words, since your vote is always "spare".' },
   'thay-tu': { call:'Asked every night; usable once.', narr:'The player protected by the Priest cannot be killed by anything that night. Tick "Protection used".', tip:'Save it for when the Seer is revealed.' },
-  'nguoi-phu-phep': { call:'Every night.', narr:'The silenced player cannot speak the next day (can still vote by hand). Not the same player twice per game.', tip:'Silence whoever is leading the village the wrong way.' },
+  'nguoi-phu-phep': { call:'Every night.', narr:'The silenced player cannot speak the next day (can still vote on the phone). Not the same player twice per game. Very close to the Old Hag: use one or the other.', tip:'Silence whoever is leading the village the wrong way.' },
   'nguoi-cung-coi': { call:'Never called at night.', narr:'If wolves bite the Tough Guy, he does not die at once but on the following night. Write it down to remember.', tip:'Once bitten, you have one day: say everything you know.' },
   'ke-pha-roi': { call:'Asked every night; usable once.', narr:'If used, the village holds 2 lynch votes the next day. Tick "Used".', tip:'Use it when 2 players are under heavy suspicion.' },
   'phu-thuy': { call:'Every night, after the wolves.', narr:'Show the Witch who was attacked. The heal saves them; the poison kills anyone. Each potion once per game; both on one night is allowed.', tip:'Do not waste the heal early unless the victim is a key role.' },
   'hoang-tu': { call:'Never called at night.', narr:'If lynched, the Prince reveals and survives (once). Tick "Already spared".', tip:'You are hard to lynch, so you can lead boldly.' },
-  'nguoi-pha-phin': { call:'Every night, near the end (after the other roles).', narr:'The Phin Brewer points at one player. Nod if that player was called and opened their eyes tonight (including with the wolves), shake if not.', tip:'Anyone claiming Seer or Bodyguard whom the phin says never woke up is lying.' },
+  'nguoi-pha-phin': { call:'Every night, near the end (after the other roles).', narr:'The Phin Brewer points at one player. Nod if that player was called and opened their eyes tonight (including with the wolves, and even if their power was blocked by the Café Owner / Xe Ôm), shake if not. Being served coffee does not count as waking.', tip:'Anyone claiming Seer or Bodyguard whom the phin says never woke up is lying.' },
   'xe-om': { call:'Every night, right after the Café Owner.', narr:'The driven player cannot be killed by anyone tonight, but when their role is called, shake your head (no action). Not the same player 2 nights in a row, not themselves.', tip:'Drive a key player on a dangerous night, but remember they lose their turn.' },
   'ba-tam': { call:'Nights 2, 4, 6…', narr:'The Gossip points at 2 players. You add a third player yourself (pick someone nearby or under suspicion so the rumor is hard to read). In the morning read the 3 names in mixed order: "The Gossip heard that among [name], [name] and [name] there IS / IS NOT a wolf." Never say who the Gossip is or which name you added.', tip:'Only you know which name the narrator added: use that to filter the rumor.' },
   'dai-gia': { call:'Never called at night.', narr:'Once per game, before the vote, the Big Spender reveals and buys a round: nobody is lynched that day. Tick "Round bought".', tip:'Save it for the day the village is about to lynch someone you trust.' },
@@ -457,14 +457,14 @@ const ROLE_DETAIL_EN = {
   'bao-ve-bai-xe': { call:'Every night, after the Witch.', narr:'The Parking Attendant points at one player. If that player dies tonight, show who did it: wolves, vampires, the Witch, or a hand wave (other). If they live, shake your head.', tip:'Mind the bike of whoever the wolves are likely to bite, so their death confirms the wolves.' },
   'soi-pha-che': { call:'Every night, with the pack.', narr:'Once per game the Mixologist Wolf signals "wrong drink" while the pack is awake. That night, answer the Seer the opposite way. Tick "Wrong drink used".', tip:'Use it when you suspect the Seer is about to check a wolf.' },
   'ke-quyt-tien': { call:'Never called at night.', narr:'The Bill Dodger wins (alongside any other winner) if alive when the game ends.', tip:'Stay unnoticed: anyone may want to lynch you.' },
-  'chu-quan': { call:'Every night, first.', narr:'The player served coffee loses their power that night: when their role is called, shake your head (if a wolf is served, the rest of the pack still kills).', tip:'Serve someone you suspect is a wolf or a dangerous solo role.' },
+  'chu-quan': { call:'Every night, first.', narr:'The player served coffee loses their power that night: when their role is called, shake your head (if a wolf is served, tap that wolf to block it before opening the phone wolf turn; the rest of the pack still kills).', tip:'Serve someone you suspect is a wolf or a dangerous solo role.' },
   'dan-thuong': { call:'Never called at night.', narr:'No power.', tip:'Watch who lies and who defends whom. Your vote is the village weapon.' }
 };
 const RULES_EN = [
   ['Goal', ['The village finds and lynches every wolf. The wolves secretly kill villagers until they equal the rest. Some solo roles have their own win.']],
   ['Setup', ['The narrator creates a room and reads the PIN. Everyone scans the QR code and enters the PIN and their name.','The narrator picks the roles (press Suggest) and deals. Each phone gets a secret role and a seat number.','Sit in a circle by seat number. Hold the card to see your role; never show it.','Always include the Seer and at least one wolf. The narrator is not a player.']],
   ['Night', ['The narrator says "Everyone close your eyes". Everyone closes their eyes, heads down, silent.','The narrator calls each role in order (Night/Day tab). The called role opens their eyes and signals by hand, no talking.','The narrator also calls dead or missing roles, waiting the same few seconds, so nobody can tell.','Wolf turn on phones: the narrator presses Open wolf turn and each wolf taps the player to bite. The bite succeeds only if the share the narrator chose (majority, two thirds or the whole pack) picks the same player; otherwise no bite that night.']],
-  ['Day', ['Everyone opens their eyes. The narrator announces who died (not their role).','Living players discuss, accuse and defend. Anyone may lie about their role.','Nominate a suspect; they say one sentence in defense. The narrator presses Open vote and every living player picks a name (or No lynch) on their phone. Whoever gets more than half of the living is lynched; if nobody does, nobody dies. The Mayor counts twice. Votes are public: everyone sees who voted for whom.','Then night falls again.']],
+  ['Day', ['Everyone opens their eyes. The narrator announces who died (not their role).','Living players discuss, accuse and defend. Anyone may lie about their role.','Nominate a suspect; they say one sentence in defense. The narrator presses Open vote and every living player picks a name (or No lynch) on their phone. Whoever gets more than half of the living is lynched; if nobody does, nobody dies. The Mayor counts twice. A player banished by the Old Hag cannot vote and is not counted. Votes are public: everyone sees who voted for whom.','Then night falls again.']],
   ['The dead', ['The phone shows "You are dead". The dead do not talk, signal or vote until the game ends.','Roles of the dead are not revealed unless the whole table agrees to play with reveals.']],
   ['Winning', ['Village: no wolves left.','Wolves: wolves equal or outnumber everyone else.','Lone Wolf: last one alive. Tanner: lynched by the village. Hoodlum: both targets dead and still alive. Cult Leader: every living player joined the cult.','Lovers from different teams: they are the last two alive.','Vampires (if used): must eliminate both the wolves and the village; the wolves must also eliminate the vampires to win.','Bill Dodger: alive when the game ends.']],
   ['Player etiquette', ['Do not open your eyes until called. Do not let others see your phone.','No swearing oaths, no screenshots of your card.','Keep your hands still with eyes closed so no noise gives you away.']],
@@ -478,7 +478,7 @@ const ERR_EN = {
   BAD_PIN:'The PIN must be 4–6 digits', BAD_NAME:'Name must be 1–24 characters', PIN_TAKEN:'This PIN is in use by another room, pick another',
   NO_ROOM:'No room found with this PIN', ALREADY_STARTED:'Cards are dealt; ask the narrator to press New game to join', NAME_TAKEN:'That name is taken',
   ROOM_FULL:'The room is full', NOT_ADMIN:'This device is not the narrator', ROLE_COUNT_MISMATCH:'Number of roles must equal number of players', TOO_FEW_PLAYERS:'At least 3 players needed',
-  BUSY:'Server busy, try again', NETWORK:'Connection lost, retrying…', NOT_IN_ROOM:'You are no longer in the room', NO_API:'Server link (API_URL) not set', WOLF_CLOSED:'The wolf turn is closed', NOT_WOLF:'You are not in the pack', BAD_TARGET:'Cannot pick this player', NOT_PLAYING:'Cards not dealt yet', NO_TIMER:'Timer not started', VOTE_CLOSED:'Voting is closed', DEAD_NO_VOTE:'The dead cannot vote', PACIFIST:'The Pacifist can only choose No lynch', IDIOT:'The Village Idiot must pick someone to lynch'
+  BUSY:'Server busy, try again', NETWORK:'Connection lost, retrying…', NOT_IN_ROOM:'You are no longer in the room', NO_API:'Server link (API_URL) not set', WOLF_CLOSED:'The wolf turn is closed', NOT_WOLF:'You are not in the pack', BAD_TARGET:'Cannot pick this player', NOT_PLAYING:'Cards not dealt yet', NO_TIMER:'Timer not started', VOTE_CLOSED:'Voting is closed', DEAD_NO_VOTE:'The dead cannot vote', PACIFIST:'The Pacifist can only choose No lynch', IDIOT:'The Village Idiot must pick someone to lynch', WOLF_MUTED:'You are blocked tonight and cannot pick', BANISHED:'You were banished today and cannot vote'
 };
 
 /* =============== TIỆN ÍCH =============== */
@@ -502,7 +502,7 @@ const ERR = {
   BAD_PIN:'Mã PIN phải gồm 4–6 chữ số', BAD_NAME:'Tên từ 1 đến 24 ký tự', PIN_TAKEN:'PIN này đang có phòng khác dùng, chọn PIN khác',
   NO_ROOM:'Không tìm thấy phòng với PIN này', ALREADY_STARTED:'Ván đã chia bài, nhờ quản trò bấm Ván mới để vào', NAME_TAKEN:'Tên này đã có người dùng',
   ROOM_FULL:'Phòng đã đầy', NOT_ADMIN:'Máy này không có quyền quản trò', ROLE_COUNT_MISMATCH:'Số vai phải bằng số người chơi', TOO_FEW_PLAYERS:'Cần ít nhất 3 người',
-  BUSY:'Máy chủ đang bận, thử lại', NETWORK:'Mất kết nối, đang thử lại…', NOT_IN_ROOM:'Bạn không còn trong phòng', NO_API:'Chưa cài link máy chủ (API_URL)', WOLF_CLOSED:'Lượt Sói đã đóng', NOT_WOLF:'Bạn không ở trong bầy Sói', BAD_TARGET:'Không chọn được người này', NOT_PLAYING:'Chưa chia bài', NO_TIMER:'Chưa bật đồng hồ', VOTE_CLOSED:'Đã đóng bỏ phiếu', DEAD_NO_VOTE:'Người chết không được bỏ phiếu', PACIFIST:'Người Yêu Hòa Bình chỉ được chọn Không treo ai', IDIOT:'Thằng Ngốc phải chọn một người để treo'
+  BUSY:'Máy chủ đang bận, thử lại', NETWORK:'Mất kết nối, đang thử lại…', NOT_IN_ROOM:'Bạn không còn trong phòng', NO_API:'Chưa cài link máy chủ (API_URL)', WOLF_CLOSED:'Lượt Sói đã đóng', NOT_WOLF:'Bạn không ở trong bầy Sói', BAD_TARGET:'Không chọn được người này', NOT_PLAYING:'Chưa chia bài', NO_TIMER:'Chưa bật đồng hồ', VOTE_CLOSED:'Đã đóng bỏ phiếu', DEAD_NO_VOTE:'Người chết không được bỏ phiếu', PACIFIST:'Người Yêu Hòa Bình chỉ được chọn Không treo ai', IDIOT:'Thằng Ngốc phải chọn một người để treo', WOLF_MUTED:'Đêm nay bạn bị chặn, không được chọn', BANISHED:'Hôm nay bạn bị đuổi khỏi làng, không được bỏ phiếu'
 };
 const errText = c => (LANG==='en' ? ERR_EN : ERR)[c] || (t('Lỗi: ','Error: ') + c);
 
@@ -511,8 +511,9 @@ const PACK = ['soi','soi-con','soi-tuyet','soi-an-chay','soi-co-don','nanh-soi',
 const isPack = (room, p) => PACK.includes(p.role) || (p.role==='ke-bi-nguyen-rua' && !!(room.flags && room.flags[p.id] && room.flags[p.id].f0));
 const WOLF_RULES = { half:['Quá bán','Majority'], two3:['2/3 bầy','Two thirds'], all:['Cả bầy','Whole pack'] };
 const WOLF_MSGS = { ok:['Đồng ý','Agree'], unsure:['Chưa chắc','Not sure'], change:['Đổi người khác','Pick someone else'] };
+const muted = (box, id) => !!(box && box.mute && box.mute.includes(id));
 function wolfTally(room){
-  const pack = room.players.filter(p=>p.alive && isPack(room,p));
+  const pack = room.players.filter(p=>p.alive && isPack(room,p) && !muted(room.wolf, p.id));
   const votes = (room.wolf && room.wolf.votes) || {};
   const counts = {};
   pack.forEach(p=>{ const v = votes[p.id]; if (v && v.t) counts[v.t] = (counts[v.t]||0)+1; });
@@ -525,7 +526,7 @@ function wolfTally(room){
 }
 
 function dayTally(room){
-  const alive = room.players.filter(p=>p.alive); const votes = (room.day && room.day.votes) || {};
+  const alive = room.players.filter(p=>p.alive && !muted(room.day, p.id)); const votes = (room.day && room.day.votes) || {};
   const counts = {}; let voted=0, skip=0;
   alive.forEach(p=>{ const v=votes[p.id]; if (!v) return; voted++; const w = p.role==='thi-truong'?2:1; if (v==='skip') skip+=w; else counts[v]=(counts[v]||0)+w; });
   const need = Math.floor(alive.length/2)+1; let leader='', top=0;
@@ -536,8 +537,8 @@ function dayTally(room){
 function dayViewOf(room, me){
   const votes = room.day.votes||{}; const tl = dayTally(room);
   return { open:true, night:room.day.night, need:tl.need, alive:tl.alive, voted:tl.voted, skip:tl.skip, success:tl.success, leader:tl.leader,
-    canVote: !!me.alive, mine: votes[me.id]||'', lockSkip: me.role==='thang-ngoc', lockNames: me.role==='nguoi-yeu-hoa-binh',
-    targets: room.players.filter(p=>p.alive).map(p=>({ id:p.id, name:p.name, seat:p.seat, votes:tl.counts[p.id]||0, by: room.players.filter(q=>q.alive && votes[q.id]===p.id).map(q=>q.name) })).sort((a,b)=>a.seat-b.seat) };
+    canVote: !!me.alive && !muted(room.day, me.id), banished: muted(room.day, me.id), mine: votes[me.id]||'', lockSkip: me.role==='thang-ngoc', lockNames: me.role==='nguoi-yeu-hoa-binh',
+    targets: room.players.filter(p=>p.alive && !muted(room.day, p.id)).map(p=>({ id:p.id, name:p.name, seat:p.seat, votes:tl.counts[p.id]||0, by: room.players.filter(q=>q.alive && votes[q.id]===p.id).map(q=>q.name) })).sort((a,b)=>a.seat-b.seat) };
 }
 
 function timerViewOf(room){
@@ -552,11 +553,16 @@ const MOCK = params.has('mock') || !CONFIG.API_URL;
 async function api(action, data){
   const body = Object.assign({ action }, data || {});
   if (MOCK) return Mock.call(body);
-  let res;
-  try {
-    res = await fetch(CONFIG.API_URL, { method:'POST', headers:{ 'Content-Type':'text/plain;charset=utf-8' }, body: JSON.stringify(body), redirect:'follow' });
-  } catch(e){ return { ok:false, error:'NETWORK' }; }
-  try { return await res.json(); } catch(e){ return { ok:false, error:'NETWORK' }; }
+  // BUSY = máy chủ chưa làm gì, nên thử lại an toàn (tối đa 3 lần)
+  for (let i=0; ; i++){
+    let r;
+    try {
+      const res = await fetch(CONFIG.API_URL, { method:'POST', headers:{ 'Content-Type':'text/plain;charset=utf-8' }, body: JSON.stringify(body), redirect:'follow' });
+      r = await res.json();
+    } catch(e){ r = { ok:false, error:'NETWORK' }; }
+    if (r.error!=='BUSY' || i>=3 || action==='me' || action==='admin') return r;
+    await new Promise(ok=>setTimeout(ok, 700*(i+1) + Math.random()*500));
+  }
 }
 // máy chủ giả để thử (dữ liệu trong localStorage, chung giữa các tab)
 const Mock = {
@@ -573,9 +579,9 @@ const Mock = {
     const live = room && room.status !== 'ended';
     const pview = (r, me) => { const v = { pin:r.pin, status:r.status, round:r.round, version:r.version, id:me.id, name:me.name, count:r.players.length, players:r.players.map(p=>({name:p.name, seat:p.seat, alive:p.alive})) }; if (r.status==='playing'){ v.role=me.role; v.seat=me.seat; v.alive=me.alive;
       if (r.wolf && r.wolf.open && me.alive && isPack(r,me)){ const tl = wolfTally(r); const votes=r.wolf.votes||{};
-        v.wolf = { open:true, night:r.wolf.night, rule:r.wolf.rule, need:tl.need, pack:tl.pack, success:tl.success, leader:tl.leader, mine: votes[me.id]||null,
+        v.wolf = { open:true, night:r.wolf.night, rule:r.wolf.rule, need:tl.need, pack:tl.pack, success:tl.success, leader:tl.leader, muted: muted(r.wolf, me.id), mine: votes[me.id]||null,
           targets: r.players.filter(p=>p.alive && !isPack(r,p)).map(p=>({id:p.id,name:p.name,seat:p.seat,votes:tl.counts[p.id]||0})).sort((a,b)=>a.seat-b.seat),
-          wolves: r.players.filter(p=>p.alive && isPack(r,p)).map(p=>{ const x=votes[p.id]||{}; return {name:p.name,seat:p.seat,t:x.t||'',m:x.m||''}; }) }; } }
+          wolves: r.players.filter(p=>p.alive && isPack(r,p)).map(p=>{ const x=votes[p.id]||{}; return {name:p.name,seat:p.seat,t:x.t||'',m:x.m||'',muted:muted(r.wolf,p.id)}; }) }; } }
       if (r.status==='playing' && r.day && r.day.open) v.day = dayViewOf(r, me);
       if (r.status==='playing') v.timer = timerViewOf(r);
       return v; };
@@ -605,15 +611,17 @@ const Mock = {
         if (!live) return fail('NO_ROOM'); const me = room.players.find(p=>p.token===req.token); if (!me) return fail('NOT_IN_ROOM');
         if (room.status!=='playing' || !room.day || !room.day.open) return fail('VOTE_CLOSED');
         if (!me.alive) return fail('DEAD_NO_VOTE');
+        if (muted(room.day, me.id)) return fail('BANISHED');
         if (me.role==='nguoi-yeu-hoa-binh' && req.target) return fail('PACIFIST');
         if (me.role==='thang-ngoc' && !req.target) return fail('IDIOT');
-        if (req.target){ const tp = room.players.find(p=>p.id===req.target); if (!tp || !tp.alive || tp.id===me.id) return fail('BAD_TARGET'); }
+        if (req.target){ const tp = room.players.find(p=>p.id===req.target); if (!tp || !tp.alive || tp.id===me.id || muted(room.day, tp.id)) return fail('BAD_TARGET'); }
         room.day.votes[me.id] = req.target || 'skip'; touch(room); return { ok:true, me:pview(room,me) };
       }
       case 'wolfVote': {
         if (!live) return fail('NO_ROOM'); const me = room.players.find(p=>p.token===req.token); if (!me) return fail('NOT_IN_ROOM');
         if (room.status!=='playing' || !room.wolf || !room.wolf.open) return fail('WOLF_CLOSED');
         if (!me.alive || !isPack(room,me)) return fail('NOT_WOLF');
+        if (muted(room.wolf, me.id)) return fail('WOLF_MUTED');
         if (req.target){ const tp = room.players.find(p=>p.id===req.target); if (!tp || !tp.alive || isPack(room,tp)) return fail('BAD_TARGET'); }
         room.wolf.votes[me.id] = { t:req.target||'', m:req.msg||'' }; touch(room); return { ok:true, me:pview(room,me) };
       }
@@ -630,7 +638,7 @@ const Mock = {
         else if (req.action==='setAlive'){ const p = room.players.find(x=>x.id===req.playerId); if (!p) return fail('NO_PLAYER'); p.alive=!!req.alive; }
         else if (req.action==='save'){ ['checks','notes','flags'].forEach(k=>{ if (req[k]) room[k]=req[k]; }); if (req.night!=null) room.night=req.night; }
         else if (req.action==='wolfOpen'){ if (room.status!=='playing') return fail('NOT_PLAYING'); const rule=['half','two3','all'].includes(req.rule)?req.rule:'half';
-          if (req.open) room.wolf = { open:true, night:room.night||1, rule, votes:{} }; else { room.wolf = Object.assign(room.wolf||{votes:{}}, { open:false, rule }); } }
+          if (req.open) room.wolf = { open:true, night:room.night||1, rule, votes:{}, mute:(req.mute||[]).filter(id=>room.players.some(p=>p.id===id)) }; else { room.wolf = Object.assign(room.wolf||{votes:{}}, { open:false, rule }); } }
         else if (req.action==='timer'){ const now=Date.now(), secs=Math.max(10,Math.min(1800,parseInt(req.secs,10)||60)), tm=room.timer;
           if (req.cmd==='start') room.timer={ end:now+secs*1000, paused:false, left:0, total:secs*1000 };
           else if (req.cmd==='stop') room.timer=null;
@@ -639,8 +647,8 @@ const Mock = {
           else if (req.cmd==='resume' && tm.paused){ tm.end=now+tm.left; tm.paused=false; }
           else if (req.cmd==='add'){ if (tm.paused) tm.left+=secs*1000; else tm.end=Math.max(tm.end,now)+secs*1000; tm.total+=secs*1000; } }
         else if (req.action==='dayOpen'){ if (room.status!=='playing') return fail('NOT_PLAYING');
-          if (req.open) room.day = { open:true, night:room.night||1, votes:{} }; else room.day = Object.assign(room.day||{votes:{}}, { open:false }); }
-        else if (req.action==='newGame'){ room.status='lobby'; room.players.forEach(p=>{p.role=null;p.seat=null;p.alive=true;}); Object.assign(room,{checks:{},notes:{},flags:{},night:1}); }
+          if (req.open) room.day = { open:true, night:room.night||1, votes:{}, mute:(req.mute||[]).filter(id=>room.players.some(p=>p.id===id)) }; else room.day = Object.assign(room.day||{votes:{}}, { open:false }); }
+        else if (req.action==='newGame'){ room.status='lobby'; room.players.forEach(p=>{p.role=null;p.seat=null;p.alive=true;}); Object.assign(room,{checks:{},notes:{},flags:{},night:1,wolf:null,day:null,timer:null}); }
         else if (req.action==='end'){ room.status='ended'; }
         else return fail('UNKNOWN_ACTION');
         touch(room); return { ok:true, room:aview(room) };
@@ -723,7 +731,8 @@ function suggest(n){
   const soloN = n>=12 ? Math.min(5, Math.floor(n/10)) : 0;
   ['chan-doi','ke-quyt-tien','du-con','soi-co-don','truong-giao-phai'].slice(0, soloN).forEach(k=>add(k));
   const rest = n - W - soloN;
-  const pool = ['tien-tri','bao-ve','phu-thuy','tho-san','than-tinh-yeu','chu-quan','xe-om','ba-tam','nguoi-pha-phin','dai-gia','thay-boi','bao-ve-bai-xe','thi-truong','thang-ngoc','nguoi-hoa-soi','sinh-doi','tien-tri-tap-su','thieu-nu','hoang-tu','nguoi-benh','thay-tu','tham-tu','tien-tri-hao-quang','nguoi-cung-coi','ong-gia','phu-thuy-gia','nguoi-phu-phep','ke-pha-roi','nguoi-yeu-hoa-binh','con-ma','ke-bi-nguyen-rua','nhan-ban','say-ruou'];
+  let pool = ['tien-tri','bao-ve','phu-thuy','tho-san','than-tinh-yeu','chu-quan','xe-om','ba-tam','nguoi-pha-phin','dai-gia','thay-boi','bao-ve-bai-xe','thi-truong','thang-ngoc','nguoi-hoa-soi','sinh-doi','tien-tri-tap-su','thieu-nu','hoang-tu','nguoi-benh','thay-tu','tham-tu','tien-tri-hao-quang','nguoi-cung-coi','phu-thuy-gia','ke-pha-roi','nguoi-yeu-hoa-binh','con-ma','ke-bi-nguyen-rua','nhan-ban','say-ruou'];
+  if (n < 15) pool.splice(pool.indexOf('nguoi-cung-coi')+1, 0, 'ong-gia');
   let specials = Math.min(rest, Math.round(rest * (n<12 ? 0.6 : 0.8)));
   for (const k of pool){
     if (specials <= 0) break;
@@ -892,10 +901,11 @@ function wolfPanel(w){
   const byId = {}; w.targets.forEach(x=>byId[x.id]=x);
   return `<div class="card stack" style="border-color:var(--wolf);background:#2a1712">
     <div class="row" style="justify-content:space-between"><div class="disp" style="font-size:20px;color:var(--wolf)">${t('Lượt Sói','Wolf turn')} · ${t('Đêm','Night')} ${w.night}</div><span class="pill" style="background:var(--wolf)">${t(WOLF_RULES[w.rule][0],WOLF_RULES[w.rule][1])}</span></div>
+    ${w.muted ? `<div><b style="color:var(--gold)">${t('Đêm nay bạn bị chặn (được mời cà phê / đi xe ôm): chỉ xem, không được chọn.','You are blocked tonight (served coffee / taken on a ride): watch only, no picking.')}</b></div>` : ''}
     <div class="small">${w.success ? `<b style="color:var(--ok)">✓ ${t('Đã thống nhất: cắn','Agreed: bite')} ${esc((byId[w.leader]||{}).name||'')}</b>` : `${t('Cần','Need')} <b>${w.need}/${w.pack}</b> ${t('Sói chọn cùng một người thì mới cắn thành công.','wolves on the same player for the bite to succeed.')}`}</div>
-    <div class="stack" style="gap:6px">${w.targets.map(x=>`<button class="${mine.t===x.id?'btn-gold':''}" style="display:flex;justify-content:space-between;text-align:left" data-wvote="${esc(x.id)}"><span>${x.seat} · ${esc(x.name)}</span><span>${x.votes?x.votes+' '+t('phiếu','votes'):''}</span></button>`).join('')}</div>
-    <div class="row">${Object.entries(WOLF_MSGS).map(([k,v])=>`<button class="${mine.m===k?'btn-gold':'btn-ghost'}" data-wmsg="${k}">${t(v[0],v[1])}</button>`).join('')}</div>
-    <div class="small muted">${w.wolves.map(x=>`${x.seat}·${esc(x.name)}: ${x.t?esc((byId[x.t]||{}).name||'?'):'–'}${x.m?' ('+t(WOLF_MSGS[x.m][0],WOLF_MSGS[x.m][1])+')':''}`).join(' · ')}</div>
+    <div class="stack" style="gap:6px">${w.targets.map(x=>`<button class="${mine.t===x.id?'btn-gold':''}" style="display:flex;justify-content:space-between;text-align:left" data-wvote="${esc(x.id)}" ${w.muted?'disabled':''}><span>${x.seat} · ${esc(x.name)}</span><span>${x.votes?x.votes+' '+t('phiếu','votes'):''}</span></button>`).join('')}</div>
+    <div class="row">${Object.entries(WOLF_MSGS).map(([k,v])=>`<button class="${mine.m===k?'btn-gold':'btn-ghost'}" data-wmsg="${k}" ${w.muted?'disabled':''}>${t(v[0],v[1])}</button>`).join('')}</div>
+    <div class="small muted">${w.wolves.map(x=>`${x.seat}·${esc(x.name)}: ${x.t?esc((byId[x.t]||{}).name||'?'):'–'}${x.m?' ('+t(WOLF_MSGS[x.m][0],WOLF_MSGS[x.m][1])+')':''}${x.muted?' ('+t('bị chặn','blocked')+')':''}`).join(' · ')}</div>
     <div class="small muted">${t('Bấm nhẹ, không nói. Quản trò đóng lượt thì ô này biến mất.','Tap quietly, no talking. The panel disappears when the narrator closes the turn.')}</div>
   </div>`;
 }
@@ -915,9 +925,9 @@ function dayPanel(d, m){
   const top = d.targets.filter(x=>x.votes).sort((a,b)=>b.votes-a.votes)[0];
   return `<div class="card stack" style="border-color:var(--gold);background:#2a2410">
     <div class="disp" style="font-size:20px;color:var(--gold)">${t('Bỏ phiếu treo cổ','Lynch vote')} · ${t('Ngày','Day')} ${d.night}</div>
-    <div class="small">${t('Người bị treo cần ít nhất','Lynched with at least')} <b>${d.need}</b> ${t('phiếu (quá bán','votes (more than half of')} ${d.alive} ${t('người còn sống). Đã bỏ:','living). Voted:')} ${d.voted}/${d.alive}</div>
+    <div class="small">${t('Người bị treo cần ít nhất','Lynched with at least')} <b>${d.need}</b> ${t('phiếu (quá bán','votes (more than half of')} ${d.alive} ${t('người được bỏ phiếu). Đã bỏ:','eligible voters). Voted:')} ${d.voted}/${d.alive}</div>
     ${d.success ? `<div><b style="color:var(--wolf)">${t('Đang đủ phiếu treo:','Enough votes to lynch:')} ${esc((d.targets.find(x=>x.id===d.leader)||{}).name||'')}</b></div>` : top ? `<div class="small muted">${t('Nhiều phiếu nhất:','Most votes:')} ${esc(top.name)} (${top.votes})</div>` : ''}
-    ${d.canVote ? '' : `<div class="small muted">${t('Bạn đã chết, chỉ được xem.','You are dead and can only watch.')}</div>`}
+    ${d.canVote ? '' : `<div class="small muted">${d.banished ? t('Hôm nay bạn bị Phù Thủy Già đuổi khỏi làng: không nói, không bỏ phiếu.','The Old Hag banished you today: no talking, no voting.') : t('Bạn đã chết, chỉ được xem.','You are dead and can only watch.')}</div>`}
     ${d.lockSkip ? `<div class="small muted">${t('Thằng Ngốc phải chọn một người.','The Village Idiot must pick someone.')}</div>` : ''}${d.lockNames ? `<div class="small muted">${t('Người Yêu Hòa Bình chỉ chọn được Không treo ai.','The Pacifist can only choose No lynch.')}</div>` : ''}
     <div class="stack" style="gap:6px">${d.targets.map(x=>`<button class="${d.mine===x.id?'btn-gold':''}" style="display:flex;justify-content:space-between;gap:8px;text-align:left" data-dvote="${esc(x.id)}" ${!d.canVote||d.lockNames||x.id===m.id?'disabled':''}><span>${x.seat} · ${esc(x.name)}${x.by.length?`<span class="en" style="display:block">${esc(x.by.join(', '))}</span>`:''}</span><span>${x.votes||''}</span></button>`).join('')}
       <button class="${d.mine==='skip'?'btn-gold':'btn-ghost'}" data-dvote="skip" ${!d.canVote||d.lockSkip?'disabled':''}>${t('Không treo ai','No lynch')} ${d.skip?'· '+d.skip:''}</button></div>
@@ -926,22 +936,41 @@ function dayPanel(d, m){
 function dayControl(r){
   const d = r.day; const open = d && d.open && d.night===S.local.night; const tl = d && d.tally;
   const leader = tl && r.players.find(p=>p.id===tl.leader);
+  const hag = holders(r,['phu-thuy-gia']).length > 0;
+  const alive = r.players.filter(p=>p.alive).sort((a,b)=>a.seat-b.seat);
+  S.dayMute = (S.dayMute||[]).filter(id=>alive.some(p=>p.id===id));
+  const banPick = !open && (hag || S.dayMute.length) ? `<div class="small muted">${t('Người bị Phù Thủy Già đuổi hôm nay (không bỏ phiếu, không bị đề cử):','Banished by the Old Hag today (cannot vote or be nominated):')}</div>
+    <select data-dmute-add style="min-height:44px;border-radius:10px;background:#0f0e0c;border:1px solid var(--line);padding:0 8px"><option value="">${t('+ Chọn người bị đuổi','+ Pick the banished player')}</option>${alive.filter(p=>!S.dayMute.includes(p.id)).map(p=>`<option value="${esc(p.id)}">${p.seat} · ${esc(p.name)}</option>`).join('')}</select>
+    ${S.dayMute.length ? chipPicker(alive.filter(p=>S.dayMute.includes(p.id)), S.dayMute, 'data-dmute') : ''}` : '';
+  const banShow = open && d.mute && d.mute.length ? `<div class="small muted">${t('Bị đuổi hôm nay:','Banished today:')} ${esc(d.mute.map(id=>(r.players.find(p=>p.id===id)||{}).name||'?').join(', '))}</div>` : '';
   return `<div class="card stack" style="margin:6px 0 10px;border-color:var(--gold);background:#2a2410">
     <b style="color:var(--gold)">${t('Bỏ phiếu trên điện thoại','Vote on phones')}</b>
     <div class="small muted">${t('Người còn sống chọn tên; quá bán số người còn sống thì bị treo. Thị Trưởng tính 2 phiếu.','Living players pick a name; more than half of the living means lynched. The Mayor counts twice.')}</div>
+    ${banPick}${banShow}
     ${open ? `<button class="btn-danger" data-act="dayClose">${t('Đóng bỏ phiếu','Close vote')}</button>` : `<button class="btn-gold" data-act="dayOpenBtn">${t('Mở bỏ phiếu','Open vote')}</button>`}
     ${tl && d.night===S.local.night ? `<div class="small">${tl.success ? `<b style="color:var(--wolf)">${open?t('Đang đủ phiếu treo:','Enough votes:'):t('Bị treo cổ:','Lynched:')} ${esc(tl.leaderName)}</b> (${tl.top}/${tl.alive})` : `<b style="color:var(--gold)">${open?t('Chưa ai đủ phiếu','Nobody has enough'):t('Không ai bị treo','Nobody lynched')}</b>`} · ${t('cần','need')} ${tl.need} · ${t('đã bỏ','voted')} ${tl.voted}/${tl.alive}</div>
       <div class="small muted">${Object.entries(tl.counts).sort((a,b)=>b[1]-a[1]).map(([id,c])=>`${esc((r.players.find(p=>p.id===id)||{}).name||'?')}: ${c}`).join(' · ') || t('Chưa có phiếu','No votes yet')}${tl.skip?` · ${t('Không treo','No lynch')}: ${tl.skip}`:''}</div>
       ${!open && tl.success && leader && leader.alive ? `<button class="btn-danger" data-alive="${esc(leader.id)}" data-v="0">${t('Loại','Mark out')} ${esc(leader.name)}</button><div class="small muted">${t('Nhớ hỏi Thiếu Nữ / Hoàng Tử / Đại Gia trước khi loại.','Check the Martyr / Prince / Big Spender before marking out.')}</div>` : ''}` : ''}
   </div>`;
 }
+function chipPicker(list, sel, attr){
+  return `<div class="row" style="flex-wrap:wrap;gap:6px">${list.map(p=>`<button class="${sel.includes(p.id)?'btn-danger':'btn-ghost'}" style="min-height:40px;padding:0 10px" ${attr}="${esc(p.id)}">${p.seat}·${esc(p.name)}</button>`).join('')}</div>`;
+}
 function wolfControl(r){
   const w = r.wolf; const open = w && w.open && w.night===S.local.night; const tl = w && w.tally;
+  const pack = r.players.filter(p=>p.alive && isPack(r,p)).sort((a,b)=>a.seat-b.seat);
+  S.wolfMute = (S.wolfMute||[]).filter(id=>pack.some(p=>p.id===id));
+  const hint = [];
+  if (holders(r,['soi-con']).some(p=>!p.alive)) hint.push(t('Sói Con đã chết: đêm ngay sau đó mở lượt Sói 2 lần, mỗi lần một nạn nhân.','The Wolf Cub has died: the next night, open the wolf turn twice, one victim each time.'));
+  if (holders(r,['nguoi-benh']).length) hint.push(t('Nếu Người Bệnh bị Sói cắn chết đêm qua: đêm nay KHÔNG mở lượt Sói.','If the Diseased was killed by wolves last night: do NOT open the wolf turn tonight.'));
   const rule = (open && w.rule) || S.wolfRule || 'half';
   const nameOf = id => (r.players.find(p=>p.id===id)||{}).name || '?';
   return `<div class="card stack" style="margin:6px 0 10px;border-color:var(--wolf);background:#2a1712">
     <div class="row" style="justify-content:space-between"><b style="color:var(--wolf)">${t('Bầy Sói chọn trên điện thoại','Wolves vote on their phones')}</b>
       <select data-wrule ${open?'disabled':''} style="min-height:40px;border-radius:10px;background:#0f0e0c;border:1px solid var(--line);padding:0 8px">${Object.entries(WOLF_RULES).map(([k,v])=>`<option value="${k}" ${rule===k?'selected':''}>${t(v[0],v[1])}</option>`).join('')}</select></div>
+    ${hint.map(h=>`<div class="small" style="color:var(--gold)">${esc(h)}</div>`).join('')}
+    ${open ? ((w.mute||[]).length ? `<div class="small muted">${t('Bị chặn đêm nay:','Blocked tonight:')} ${esc(w.mute.map(id=>(r.players.find(p=>p.id===id)||{}).name||'?').join(', '))}</div>` : '')
+      : pack.length ? `<div class="small muted">${t('Sói bị Chủ Quán mời cà phê / Xe Ôm chở đêm nay: chạm tên để chặn (không được chọn, không tính vào tỉ lệ).','Wolves served coffee / taken by the Xe Ôm tonight: tap to block (cannot pick, not counted).')}</div>${chipPicker(pack, S.wolfMute, 'data-wmute')}` : ''}
     ${open ? `<button class="btn-danger" data-act="wolfClose">${t('Đóng lượt Sói','Close wolf turn')}</button>` : `<button class="btn-gold" data-act="wolfOpenBtn">${t('Mở lượt Sói','Open wolf turn')}</button>`}
     ${tl && w.night===S.local.night ? `<div class="small">${tl.success ? `<b style="color:var(--ok)">✓ ${open?t('Đang thống nhất: cắn','Agreeing on'):t('Cắn thành công:','Bite succeeds:')} ${esc(tl.leaderName)}</b> (${tl.top}/${tl.pack})` : `<b style="color:var(--gold)">${open?t('Chưa đủ','Not enough yet'):t('Không thống nhất: đêm nay Sói không cắn được ai','No agreement: no bite tonight')}</b> · ${t('cần','need')} ${tl.need}/${tl.pack}`}</div>
       <div class="small muted">${Object.entries(tl.counts).sort((a,b)=>b[1]-a[1]).map(([id,c])=>`${esc(nameOf(id))}: ${c}`).join(' · ') || t('Chưa ai chọn','No votes yet')}</div>` : ''}
@@ -1159,6 +1188,10 @@ function bind(){
   el.querySelectorAll('[data-librole]').forEach(b=>b.onclick=()=>{ S.libRole=b.dataset.librole; render(); const d=$('#libdetail'); if (d) d.scrollIntoView({block:'start'}); });
   el.querySelectorAll('[data-libteam]').forEach(b=>b.onclick=()=>{ S.libTeam=b.dataset.libteam; render(); });
   el.querySelectorAll('[data-wrule]').forEach(x=>x.onchange=()=>{ S.wolfRule = x.value; });
+  const toggleIn = (key, id) => { const a = S[key] = S[key]||[]; const i = a.indexOf(id); i>=0 ? a.splice(i,1) : a.push(id); render(); };
+  el.querySelectorAll('[data-wmute]').forEach(x=>x.onclick=()=>toggleIn('wolfMute', x.dataset.wmute));
+  el.querySelectorAll('[data-dmute]').forEach(x=>x.onclick=()=>toggleIn('dayMute', x.dataset.dmute));
+  el.querySelectorAll('[data-dmute-add]').forEach(x=>x.onchange=()=>{ if (x.value) toggleIn('dayMute', x.value); });
   el.querySelectorAll('[data-timer-cmd]').forEach(b=>b.onclick=()=>{ unlockAudio(); adminAct('timer', { cmd:b.dataset.timerCmd, secs:b.dataset.secs||60 }); });
   el.querySelectorAll('[data-dvote]').forEach(b=>b.onclick=()=>daySend(b.dataset.dvote));
   el.querySelectorAll('[data-wvote]').forEach(b=>b.onclick=()=>wolfSend({ target:b.dataset.wvote }));
@@ -1184,7 +1217,7 @@ const actions = {
   async deal(){ const roles = deckList(S.deck); const deck = Object.assign({}, S.deck, S.amulet ? { _amulet:1 } : {}); if (await adminAct('deal',{roles, deck})){ S.tab='game'; render(); toast(t('Đã chia bài','Cards dealt')); } },
   async newGame(){ if (await adminAct('newGame')){ S.tab='roles'; S.deck = suggest(S.room.players.length); render(); } },
   async endRoom(){ if (S.confirmKick!=='__end'){ S.confirmKick='__end'; render(); return; } S.confirmKick=null; if (await adminAct('end')){ store.del('masoi-admin'); S.adminSess=null; S.room=null; go('home'); } },
-  async dayOpenBtn(){ await adminAct('dayOpen', { open:true }); },
+  async dayOpenBtn(){ if (await adminAct('dayOpen', { open:true, mute:S.dayMute||[] })) S.dayMute = []; },
   async dayClose(){
     if (await adminAct('dayOpen', { open:false })){
       const tl = S.room.day && S.room.day.tally; const k = 'nd'+S.local.night;
@@ -1192,7 +1225,7 @@ const actions = {
       S.local.notes[k] = (S.local.notes[k] ? S.local.notes[k] + '\n' : '') + line; markDirty(); render();
     }
   },
-  async wolfOpenBtn(){ S.wolfRule = ($('[data-wrule]')||{}).value || S.wolfRule || 'half'; await adminAct('wolfOpen', { open:true, rule:S.wolfRule }); },
+  async wolfOpenBtn(){ S.wolfRule = ($('[data-wrule]')||{}).value || S.wolfRule || 'half'; if (await adminAct('wolfOpen', { open:true, rule:S.wolfRule, mute:S.wolfMute||[] })) S.wolfMute = []; },
   async wolfClose(){
     const rule = (S.room.wolf && S.room.wolf.rule) || 'half';
     if (await adminAct('wolfOpen', { open:false, rule })){
