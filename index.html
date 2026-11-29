@@ -478,7 +478,7 @@ const ERR_EN = {
   BAD_PIN:'The PIN must be 4–6 digits', BAD_NAME:'Name must be 1–24 characters', PIN_TAKEN:'This PIN is in use by another room, pick another',
   NO_ROOM:'No room found with this PIN', ALREADY_STARTED:'Cards are dealt; ask the narrator to press New game to join', NAME_TAKEN:'That name is taken',
   ROOM_FULL:'The room is full', NOT_ADMIN:'This device is not the narrator', ROLE_COUNT_MISMATCH:'Number of roles must equal number of players', TOO_FEW_PLAYERS:'At least 3 players needed',
-  BUSY:'Server busy, try again', NETWORK:'Connection lost, retrying…', NOT_IN_ROOM:'You are no longer in the room', NO_API:'Server link (API_URL) not set', WOLF_CLOSED:'The wolf turn is closed', NOT_WOLF:'You are not in the pack', BAD_TARGET:'Cannot pick this player', NOT_PLAYING:'Cards not dealt yet', VOTE_CLOSED:'Voting is closed', DEAD_NO_VOTE:'The dead cannot vote', PACIFIST:'The Pacifist can only choose No lynch', IDIOT:'The Village Idiot must pick someone to lynch'
+  BUSY:'Server busy, try again', NETWORK:'Connection lost, retrying…', NOT_IN_ROOM:'You are no longer in the room', NO_API:'Server link (API_URL) not set', WOLF_CLOSED:'The wolf turn is closed', NOT_WOLF:'You are not in the pack', BAD_TARGET:'Cannot pick this player', NOT_PLAYING:'Cards not dealt yet', NO_TIMER:'Timer not started', VOTE_CLOSED:'Voting is closed', DEAD_NO_VOTE:'The dead cannot vote', PACIFIST:'The Pacifist can only choose No lynch', IDIOT:'The Village Idiot must pick someone to lynch'
 };
 
 /* =============== TIỆN ÍCH =============== */
@@ -502,7 +502,7 @@ const ERR = {
   BAD_PIN:'Mã PIN phải gồm 4–6 chữ số', BAD_NAME:'Tên từ 1 đến 24 ký tự', PIN_TAKEN:'PIN này đang có phòng khác dùng, chọn PIN khác',
   NO_ROOM:'Không tìm thấy phòng với PIN này', ALREADY_STARTED:'Ván đã chia bài, nhờ quản trò bấm Ván mới để vào', NAME_TAKEN:'Tên này đã có người dùng',
   ROOM_FULL:'Phòng đã đầy', NOT_ADMIN:'Máy này không có quyền quản trò', ROLE_COUNT_MISMATCH:'Số vai phải bằng số người chơi', TOO_FEW_PLAYERS:'Cần ít nhất 3 người',
-  BUSY:'Máy chủ đang bận, thử lại', NETWORK:'Mất kết nối, đang thử lại…', NOT_IN_ROOM:'Bạn không còn trong phòng', NO_API:'Chưa cài link máy chủ (API_URL)', WOLF_CLOSED:'Lượt Sói đã đóng', NOT_WOLF:'Bạn không ở trong bầy Sói', BAD_TARGET:'Không chọn được người này', NOT_PLAYING:'Chưa chia bài', VOTE_CLOSED:'Đã đóng bỏ phiếu', DEAD_NO_VOTE:'Người chết không được bỏ phiếu', PACIFIST:'Người Yêu Hòa Bình chỉ được chọn Không treo ai', IDIOT:'Thằng Ngốc phải chọn một người để treo'
+  BUSY:'Máy chủ đang bận, thử lại', NETWORK:'Mất kết nối, đang thử lại…', NOT_IN_ROOM:'Bạn không còn trong phòng', NO_API:'Chưa cài link máy chủ (API_URL)', WOLF_CLOSED:'Lượt Sói đã đóng', NOT_WOLF:'Bạn không ở trong bầy Sói', BAD_TARGET:'Không chọn được người này', NOT_PLAYING:'Chưa chia bài', NO_TIMER:'Chưa bật đồng hồ', VOTE_CLOSED:'Đã đóng bỏ phiếu', DEAD_NO_VOTE:'Người chết không được bỏ phiếu', PACIFIST:'Người Yêu Hòa Bình chỉ được chọn Không treo ai', IDIOT:'Thằng Ngốc phải chọn một người để treo'
 };
 const errText = c => (LANG==='en' ? ERR_EN : ERR)[c] || (t('Lỗi: ','Error: ') + c);
 
@@ -540,6 +540,12 @@ function dayViewOf(room, me){
     targets: room.players.filter(p=>p.alive).map(p=>({ id:p.id, name:p.name, seat:p.seat, votes:tl.counts[p.id]||0, by: room.players.filter(q=>q.alive && votes[q.id]===p.id).map(q=>q.name) })).sort((a,b)=>a.seat-b.seat) };
 }
 
+function timerViewOf(room){
+  const tm = room.timer; if (!tm) return null;
+  const remaining = tm.paused ? tm.left : Math.max(0, tm.end - Date.now());
+  return { running: !tm.paused && remaining>0, paused: !!tm.paused, remaining, total: tm.total };
+}
+
 /* =============== MÁY CHỦ =============== */
 const params = new URLSearchParams(location.search);
 const MOCK = params.has('mock') || !CONFIG.API_URL;
@@ -571,8 +577,9 @@ const Mock = {
           targets: r.players.filter(p=>p.alive && !isPack(r,p)).map(p=>({id:p.id,name:p.name,seat:p.seat,votes:tl.counts[p.id]||0})).sort((a,b)=>a.seat-b.seat),
           wolves: r.players.filter(p=>p.alive && isPack(r,p)).map(p=>{ const x=votes[p.id]||{}; return {name:p.name,seat:p.seat,t:x.t||'',m:x.m||''}; }) }; } }
       if (r.status==='playing' && r.day && r.day.open) v.day = dayViewOf(r, me);
+      if (r.status==='playing') v.timer = timerViewOf(r);
       return v; };
-    const aview = r => { const c = JSON.parse(JSON.stringify(r)); c.players.forEach(p=>delete p.token); if (c.wolf) c.wolf.tally = wolfTally(r); if (c.day) c.day.tally = dayTally(r); return c; };
+    const aview = r => { const c = JSON.parse(JSON.stringify(r)); c.players.forEach(p=>delete p.token); if (c.wolf) c.wolf.tally = wolfTally(r); if (c.day) c.day.tally = dayTally(r); c.timerView = timerViewOf(r); return c; };
     const touch = r => { r.updated = Date.now(); r.version++; db[pin]=r; this.save(db); };
     const admin = () => { if (!live) return 'NO_ROOM'; if (req.adminToken !== room.adminToken) return 'NOT_ADMIN'; return null; };
     const shuffle = a => { for (let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; };
@@ -618,12 +625,19 @@ const Mock = {
           if (n<3) return fail('TOO_FEW_PLAYERS'); if (roles.length!==n) return fail('ROLE_COUNT_MISMATCH');
           shuffle(roles); const seats = shuffle(Array.from({length:n},(_,i)=>i+1));
           room.players.forEach((p,i)=>{ p.role=roles[i]; p.seat=seats[i]; p.alive=true; });
-          Object.assign(room, { status:'playing', round:room.round+1, deck:req.deck||{}, night:1, checks:{}, notes:{}, flags:{}, wolf:null, day:null });
+          Object.assign(room, { status:'playing', round:room.round+1, deck:req.deck||{}, night:1, checks:{}, notes:{}, flags:{}, wolf:null, day:null, timer:null });
         }
         else if (req.action==='setAlive'){ const p = room.players.find(x=>x.id===req.playerId); if (!p) return fail('NO_PLAYER'); p.alive=!!req.alive; }
         else if (req.action==='save'){ ['checks','notes','flags'].forEach(k=>{ if (req[k]) room[k]=req[k]; }); if (req.night!=null) room.night=req.night; }
         else if (req.action==='wolfOpen'){ if (room.status!=='playing') return fail('NOT_PLAYING'); const rule=['half','two3','all'].includes(req.rule)?req.rule:'half';
           if (req.open) room.wolf = { open:true, night:room.night||1, rule, votes:{} }; else { room.wolf = Object.assign(room.wolf||{votes:{}}, { open:false, rule }); } }
+        else if (req.action==='timer'){ const now=Date.now(), secs=Math.max(10,Math.min(1800,parseInt(req.secs,10)||60)), tm=room.timer;
+          if (req.cmd==='start') room.timer={ end:now+secs*1000, paused:false, left:0, total:secs*1000 };
+          else if (req.cmd==='stop') room.timer=null;
+          else if (!tm) return fail('NO_TIMER');
+          else if (req.cmd==='pause' && !tm.paused){ tm.left=Math.max(0,tm.end-now); tm.paused=true; }
+          else if (req.cmd==='resume' && tm.paused){ tm.end=now+tm.left; tm.paused=false; }
+          else if (req.cmd==='add'){ if (tm.paused) tm.left+=secs*1000; else tm.end=Math.max(tm.end,now)+secs*1000; tm.total+=secs*1000; } }
         else if (req.action==='dayOpen'){ if (room.status!=='playing') return fail('NOT_PLAYING');
           if (req.open) room.day = { open:true, night:room.night||1, votes:{} }; else room.day = Object.assign(room.day||{votes:{}}, { open:false }); }
         else if (req.action==='newGame'){ room.status='lobby'; room.players.forEach(p=>{p.role=null;p.seat=null;p.alive=true;}); Object.assign(room,{checks:{},notes:{},flags:{},night:1}); }
@@ -647,6 +661,24 @@ const S = {
   dirty: false, reveal:false, confirmKick:null
 };
 let pollTimer = null;
+function setTimerFrom(tv){
+  const prev = S.tAnchor;
+  S.tAnchor = tv ? { remaining: tv.remaining, running: tv.running, paused: tv.paused, total: tv.total, at: Date.now(), fired: prev && prev.fired && !tv.running && tv.remaining===0 } : null;
+}
+function timerLeft(){ const a = S.tAnchor; if (!a) return 0; return Math.max(0, a.running ? a.remaining - (Date.now() - a.at) : a.remaining); }
+const fmt = ms => { const s = Math.ceil(ms/1000); return String(Math.floor(s/60)).padStart(2,'0') + ':' + String(s%60).padStart(2,'0'); };
+let audioCtx = null;
+function unlockAudio(){ try { audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)(); if (audioCtx.state==='suspended') audioCtx.resume(); } catch(e){} }
+function beep(){
+  try { if (!audioCtx) return; [0, .35, .7].forEach(d=>{ const o=audioCtx.createOscillator(), g=audioCtx.createGain(); o.frequency.value=880; o.connect(g); g.connect(audioCtx.destination); const t0=audioCtx.currentTime+d; g.gain.setValueAtTime(.25,t0); g.gain.exponentialRampToValueAtTime(.001,t0+.3); o.start(t0); o.stop(t0+.3); }); } catch(e){}
+}
+setInterval(()=>{
+  const a = S.tAnchor; const els = document.querySelectorAll('[data-timer]');
+  if (!a){ return; }
+  const left = timerLeft();
+  els.forEach(el=>{ el.textContent = left>0 ? fmt(left) : t('Hết giờ!','Time!'); el.style.color = left<=30000 ? 'var(--wolf)' : 'var(--gold)'; });
+  if (a.running && left<=0 && !a.fired){ a.fired = true; try { navigator.vibrate && navigator.vibrate([300,150,300]); } catch(e){} if (S.view==='admin') beep(); }
+}, 500);
 
 function go(view){ S.view = view; render(); schedule(0); }
 function schedule(ms){
@@ -663,7 +695,7 @@ async function poll(){
     schedule(CONFIG.POLL_ADMIN);
   } else if (S.view==='player' && S.player){
     const r = await api('me', S.player);
-    if (r.ok){ S.online=true; const prev = S.me; S.me = r.me; if (!prev || prev.version!==r.me.version || prev.status!==r.me.status) render(); else renderStatus(); }
+    if (r.ok){ S.online=true; const prev = S.me; S.me = r.me; setTimerFrom(r.me.timer); if (!prev || prev.version!==r.me.version || prev.status!==r.me.status) render(); else renderStatus(); }
     else if (r.error==='NETWORK' || r.error==='BUSY'){ S.online=false; renderStatus(); }
     else { toast(errText(r.error)); store.del('masoi-player'); S.player=null; S.me=null; go('join'); return; }
     schedule(S.me && S.me.wolf ? 2500 : S.me && S.me.day ? 3500 : S.me && S.me.status==='playing' ? CONFIG.POLL_PLAYER_GAME : CONFIG.POLL_PLAYER_LOBBY);
@@ -672,7 +704,7 @@ async function poll(){
 function applyRoom(room){
   const first = !S.room;
   const changed = first || S.room.version !== room.version;
-  S.room = room;
+  S.room = room; setTimerFrom(room.timerView);
   if (!S.dirty) S.local = { checks: room.checks||{}, notes: room.notes||{}, flags: room.flags||{}, night: room.night||1 };
   if (first && room.status==='playing') S.tab='game';
   if (changed && typing()){ S.pendingRender = true; renderStatus(); return; }
@@ -836,6 +868,7 @@ function viewPlayer(){
   }
   const seats = m.players.slice().sort((a,b)=>(a.seat||0)-(b.seat||0));
   return `<div class="wrap stack">${top}
+    ${m.timer ? `<div class="card row" style="justify-content:space-between;border-color:var(--gold)"><div><div class="small muted">${t('Thời gian thảo luận','Discussion time')}${m.timer.paused?' · '+t('tạm dừng','paused'):''}</div></div><div class="disp" style="font-size:40px;color:var(--gold)" data-timer>${fmt(timerLeft())}</div></div>` : ''}
     ${m.wolf ? wolfPanel(m.wolf) : ''}
     ${m.day ? dayPanel(m.day, m) : ''}
     ${m.alive===false ? `<div class="deadbanner"><div class="disp" style="font-size:22px">${t('Bạn đã chết','You are dead')}</div><div>${t('Giữ im lặng đến hết ván nhé.','Stay silent until the game ends.')}</div></div>` : ''}
@@ -864,6 +897,18 @@ function wolfPanel(w){
     <div class="row">${Object.entries(WOLF_MSGS).map(([k,v])=>`<button class="${mine.m===k?'btn-gold':'btn-ghost'}" data-wmsg="${k}">${t(v[0],v[1])}</button>`).join('')}</div>
     <div class="small muted">${w.wolves.map(x=>`${x.seat}·${esc(x.name)}: ${x.t?esc((byId[x.t]||{}).name||'?'):'–'}${x.m?' ('+t(WOLF_MSGS[x.m][0],WOLF_MSGS[x.m][1])+')':''}`).join(' · ')}</div>
     <div class="small muted">${t('Bấm nhẹ, không nói. Quản trò đóng lượt thì ô này biến mất.','Tap quietly, no talking. The panel disappears when the narrator closes the turn.')}</div>
+  </div>`;
+}
+function timerControl(r){
+  const tv = r.timerView;
+  return `<div class="card stack" style="margin:4px 0 10px;border-color:var(--gold);background:#2a2410">
+    <div class="row" style="justify-content:space-between"><b style="color:var(--gold)">${t('Đồng hồ thảo luận','Discussion timer')}</b><span class="disp" style="font-size:40px" data-timer>${tv?fmt(timerLeft()):'--:--'}</span></div>
+    <div class="small muted">${t('Hiện trên điện thoại mọi người. Hết giờ máy quản trò kêu bíp.','Shown on every phone. The narrator phone beeps at the end.')}</div>
+    ${tv ? `<div class="row">
+        ${tv.paused ? `<button class="btn-gold" data-timer-cmd="resume">${t('Chạy tiếp','Resume')}</button>` : `<button data-timer-cmd="pause">${t('Tạm dừng','Pause')}</button>`}
+        <button data-timer-cmd="add" data-secs="60">+1 ${t('phút','min')}</button>
+        <button class="btn-ghost" data-timer-cmd="stop">${t('Tắt','Stop')}</button></div>`
+      : `<div class="row">${[3,5,7].map(m=>`<button class="btn-gold" data-timer-cmd="start" data-secs="${m*60}">${m} ${t('phút','min')}</button>`).join('')}</div>`}
   </div>`;
 }
 function dayPanel(d, m){
@@ -1069,6 +1114,7 @@ function adminNight(r){
       <div style="margin-top:12px"><label for="nnote">${t('Ghi chú đêm','Night note')} ${night} ${t('(Sói cắn ai, Bảo Vệ giữ ai…)','(who the wolves bit, who was protected…)')}</label><textarea id="nnote" rows="3" data-nnote="${night}">${esc(L.notes['n'+night]||'')}</textarea></div>
     </div>
     <div class="card"><div class="grp-title">${t('Ban ngày','Day')} ${night}</div>
+      ${timerControl(r)}
       <div class="row" style="justify-content:space-between;margin-bottom:6px"><div class="small">${L.notes['rule'+night]!=null ? `<b>${t('Luật hôm nay:','Today:')}</b> ${esc(DAILY_RULES[L.notes['rule'+night]][LANG==='en'?1:0])}` : `<span class="muted">${t('Luật bốc thăm mỗi ngày (tùy chọn)','Daily rule draw (optional)')}</span>`}</div><button data-act="drawRule">${t('Bốc thăm','Draw')}</button></div>
       ${dsteps.map(({s,i,hs})=>`<label class="ck ${dk[i]?'done':''}"><input type="checkbox" data-ck="d${night}" data-i="${i}" ${dk[i]?'checked':''}>
         <div><div class="ckt">${esc(stepTitle(s))}</div>${hs?`<div class="who">${who(hs)}</div>`:''}<div class="say">${esc(daySay(s)||'')}</div></div></label>${s.vi.startsWith('Đề cử') ? dayControl(r) : ''}`).join('')}
@@ -1092,7 +1138,7 @@ async function adminAct(action, extra){
   S.busy = true; render();
   const r = await api(action, Object.assign({}, S.adminSess, extra||{}));
   S.busy = false;
-  if (r.ok){ S.dirty=false; S.room=r.room; S.local = { checks:r.room.checks||{}, notes:r.room.notes||{}, flags:r.room.flags||{}, night:r.room.night||1 }; render(); return true; }
+  if (r.ok){ S.dirty=false; S.room=r.room; setTimerFrom(r.room.timerView); S.local = { checks:r.room.checks||{}, notes:r.room.notes||{}, flags:r.room.flags||{}, night:r.room.night||1 }; render(); return true; }
   toast(errText(r.error)); render(); return false;
 }
 function bind(){
@@ -1113,6 +1159,7 @@ function bind(){
   el.querySelectorAll('[data-librole]').forEach(b=>b.onclick=()=>{ S.libRole=b.dataset.librole; render(); const d=$('#libdetail'); if (d) d.scrollIntoView({block:'start'}); });
   el.querySelectorAll('[data-libteam]').forEach(b=>b.onclick=()=>{ S.libTeam=b.dataset.libteam; render(); });
   el.querySelectorAll('[data-wrule]').forEach(x=>x.onchange=()=>{ S.wolfRule = x.value; });
+  el.querySelectorAll('[data-timer-cmd]').forEach(b=>b.onclick=()=>{ unlockAudio(); adminAct('timer', { cmd:b.dataset.timerCmd, secs:b.dataset.secs||60 }); });
   el.querySelectorAll('[data-dvote]').forEach(b=>b.onclick=()=>daySend(b.dataset.dvote));
   el.querySelectorAll('[data-wvote]').forEach(b=>b.onclick=()=>wolfSend({ target:b.dataset.wvote }));
   el.querySelectorAll('[data-wmsg]').forEach(b=>b.onclick=()=>wolfSend({ msg:b.dataset.wmsg }));

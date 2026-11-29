@@ -149,6 +149,7 @@ var ACTIONS = {
       room.flags = {};
       room.wolf = null;
       room.day = null;
+      room.timer = null;
       room._syncPlayers = true;
       log_(room.pin, 'Chia bài ván ' + room.round + ' (' + n + ' người)');
     });
@@ -257,11 +258,27 @@ var ACTIONS = {
     });
   },
 
+  // ---- đồng hồ thảo luận (hiện trên máy mọi người) ----
+  timer: function (req) {
+    return adminWrite_(req, function (room) {
+      var now = Date.now();
+      var secs = Math.max(10, Math.min(1800, parseInt(req.secs, 10) || 60));
+      var t = room.timer;
+      var cmd = String(req.cmd || '');
+      if (cmd === 'start') room.timer = { end: now + secs * 1000, paused: false, left: 0, total: secs * 1000 };
+      else if (cmd === 'stop') room.timer = null;
+      else if (!t) throw new Error('NO_TIMER');
+      else if (cmd === 'pause' && !t.paused) { t.left = Math.max(0, t.end - now); t.paused = true; }
+      else if (cmd === 'resume' && t.paused) { t.end = now + t.left; t.paused = false; }
+      else if (cmd === 'add') { if (t.paused) t.left += secs * 1000; else t.end = Math.max(t.end, now) + secs * 1000; t.total += secs * 1000; }
+    });
+  },
+
   newGame: function (req) {
     return adminWrite_(req, function (room) {
       room.status = 'lobby';
       room.players.forEach(function (p) { p.role = null; p.seat = null; p.alive = true; });
-      room.checks = {}; room.notes = {}; room.flags = {}; room.night = 1; room.wolf = null; room.day = null;
+      room.checks = {}; room.notes = {}; room.flags = {}; room.night = 1; room.wolf = null; room.day = null; room.timer = null;
       room._syncPlayers = true;
     });
   },
@@ -293,6 +310,7 @@ function playerView_(room, me) {
     view.alive = me.alive;
     if (room.wolf && room.wolf.open && me.alive && isPack_(room, me)) view.wolf = wolfView_(room, me);
     if (room.day && room.day.open) view.day = dayView_(room, me);
+    view.timer = timerView_(room);
   }
   return view;
 }
@@ -335,6 +353,12 @@ function wolfView_(room, me) {
   };
 }
 
+function timerView_(room) {
+  var t = room.timer;
+  if (!t) return null;
+  var remaining = t.paused ? t.left : Math.max(0, t.end - Date.now());
+  return { running: !t.paused && remaining > 0, paused: !!t.paused, remaining: remaining, total: t.total };
+}
 function dayVotes_(room) {
   if (room.day && !room.day.open) return room.day.votes || {};
   var hit = cache_().get('day_' + room.pin);
@@ -376,6 +400,7 @@ function adminView_(room) {
   var copy = JSON.parse(JSON.stringify(room));
   if (copy.wolf) { copy.wolf.votes = wolfVotes_(room); copy.wolf.tally = wolfTally_(room); }
   if (copy.day) { copy.day.votes = dayVotes_(room); copy.day.tally = dayTally_(room); }
+  copy.timerView = timerView_(room);
   delete copy._row;
   delete copy._syncPlayers;
   copy.players.forEach(function (p) { delete p.token; });
