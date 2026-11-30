@@ -161,8 +161,6 @@ var ACTIONS = {
       var p = room.players.filter(function (x) { return x.id === req.playerId; })[0];
       if (!p) throw new Error('NO_PLAYER');
       p.alive = !!req.alive;
-      room._syncPlayers = true;
-      room._force = true;
       log_(room.pin, (p.alive ? 'Hồi sinh: ' : 'Loại: ') + p.name);
     });
   },
@@ -476,17 +474,17 @@ function saveRoom_(room, row, force) {
 function syncPlayers_(room) {
   var sh = sheet_('Players');
   var last = sh.getLastRow();
+  var keep = [];
   if (last >= 2) {
-    var pins = sh.getRange(2, 1, last - 1, 1).getDisplayValues();
-    for (var i = pins.length - 1; i >= 0; i--) {
-      if (pins[i][0] === room.pin) sh.deleteRow(i + 2);
-    }
+    keep = sh.getRange(2, 1, last - 1, 7).getValues().filter(function (r) { return String(r[0]).replace(/^'/, '') !== room.pin; });
+    sh.getRange(2, 1, last - 1, 7).clearContent();
   }
-  if (room.status !== 'playing') return;
-  var rows = room.players.slice().sort(function (a, b) { return (a.seat || 0) - (b.seat || 0); }).map(function (p) {
-    return ["'" + room.pin, p.seat, p.name, p.role, '', p.alive ? 'Có' : 'Không', new Date(p.joined)];
-  });
-  if (rows.length) sh.getRange(sh.getLastRow() + 1, 1, rows.length, 7).setValues(rows);
+  if (room.status === 'playing') {
+    room.players.slice().sort(function (a, b) { return (a.seat || 0) - (b.seat || 0); }).forEach(function (p) {
+      keep.push(["'" + room.pin, p.seat, p.name, p.role, '', p.alive ? 'Có' : 'Không', new Date(p.joined)]);
+    });
+  }
+  if (keep.length) sh.getRange(2, 1, keep.length, 7).setValues(keep);
 }
 
 function log_(pin, text) {

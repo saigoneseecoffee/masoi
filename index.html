@@ -697,6 +697,7 @@ async function poll(){
   if (document.hidden){ schedule(2000); return; }
   if (S.view==='admin' && S.adminSess){
     const r = await api('admin', S.adminSess);
+    if (S.sending){ schedule(800); return; }
     if (r.ok){ S.online=true; applyRoom(r.room); }
     else if (r.error==='NETWORK' || r.error==='BUSY'){ S.online=false; renderStatus(); }
     else { toast(errText(r.error)); if (r.error==='NO_ROOM' || r.error==='NOT_ADMIN'){ store.del('masoi-admin'); S.adminSess=null; go('home'); return; } }
@@ -1197,6 +1198,16 @@ function markDirty(){
     else { S.online = r.error!=='NETWORK'; toast(errText(r.error)); markDirty(); }
   }, CONFIG.SAVE_DEBOUNCE);
 }
+// Loại / Hồi sinh: đổi trên màn hình ngay, gửi máy chủ phía sau
+async function markAlive(id, alive){
+  const p = S.room && S.room.players.find(x=>x.id===id); if (!p || p.alive===alive) return;
+  p.alive = alive; S.sending = (S.sending||0) + 1; render();
+  toast((alive ? t('Hồi sinh: ','Revived: ') : t('Đã loại: ','Out: ')) + p.name);
+  const r = await api('setAlive', Object.assign({}, S.adminSess, { playerId:id, alive }));
+  S.sending--;
+  if (r.ok){ applyRoom(r.room); }
+  else { p.alive = !alive; toast(errText(r.error)); render(); }
+}
 async function adminAct(action, extra){
   S.busy = true; render();
   const r = await api(action, Object.assign({}, S.adminSess, extra||{}));
@@ -1214,7 +1225,7 @@ function bind(){
   el.querySelectorAll('[data-dec]').forEach(b=>b.onclick=()=>{ const k=b.dataset.dec; S.deck[k]=Math.max(0,(S.deck[k]||0)-1); if(!S.deck[k]) delete S.deck[k]; render(); });
   el.querySelectorAll('[data-kick]').forEach(b=>b.onclick=async()=>{ const id=b.dataset.kick; if (S.confirmKick!==id){ S.confirmKick=id; render(); return; } S.confirmKick=null; await adminAct('kick',{playerId:id}); });
   el.querySelectorAll('[data-hideboard]').forEach(b=>b.onclick=()=>{ S.boardHide=b.dataset.hideboard; render(); });
-  el.querySelectorAll('[data-alive]').forEach(b=>b.onclick=()=>adminAct('setAlive',{playerId:b.dataset.alive, alive:b.dataset.v==='1'}));
+  el.querySelectorAll('[data-alive]').forEach(b=>b.onclick=()=>markAlive(b.dataset.alive, b.dataset.v==='1'));
   el.querySelectorAll('[data-flag]').forEach(i=>i.onchange=()=>{ const f = S.local.flags[i.dataset.flag] = S.local.flags[i.dataset.flag]||{}; f[i.dataset.k]=i.checked; markDirty(); render(); });
   el.querySelectorAll('[data-note]').forEach(i=>i.oninput=()=>{ const f = S.local.flags[i.dataset.note] = S.local.flags[i.dataset.note]||{}; f.note=i.value; markDirty(); });
   el.querySelectorAll('[data-ck]').forEach(i=>i.onchange=()=>{ const g = S.local.checks[i.dataset.ck] = S.local.checks[i.dataset.ck]||{}; g[i.dataset.i]=i.checked; markDirty(); i.closest('.ck').classList.toggle('done', i.checked); });
