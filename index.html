@@ -700,13 +700,14 @@ async function poll(){
     if (r.ok){ S.online=true; applyRoom(r.room); }
     else if (r.error==='NETWORK' || r.error==='BUSY'){ S.online=false; renderStatus(); }
     else { toast(errText(r.error)); if (r.error==='NO_ROOM' || r.error==='NOT_ADMIN'){ store.del('masoi-admin'); S.adminSess=null; go('home'); return; } }
-    schedule(CONFIG.POLL_ADMIN);
+    schedule(S.room && ((S.room.day && S.room.day.open) || (S.room.wolf && S.room.wolf.open)) ? 2000 : CONFIG.POLL_ADMIN);
   } else if (S.view==='player' && S.player){
     const r = await api('me', S.player);
+    if (S.sending){ schedule(800); return; }
     if (r.ok){ S.online=true; const prev = S.me; S.me = r.me; setTimerFrom(r.me.timer); if (!prev || prev.version!==r.me.version || prev.status!==r.me.status) render(); else renderStatus(); }
     else if (r.error==='NETWORK' || r.error==='BUSY'){ S.online=false; renderStatus(); }
     else { toast(errText(r.error)); store.del('masoi-player'); S.player=null; S.me=null; go('join'); return; }
-    schedule(S.me && S.me.wolf ? 2500 : S.me && S.me.day ? 3500 : S.me && S.me.status==='playing' ? CONFIG.POLL_PLAYER_GAME : CONFIG.POLL_PLAYER_LOBBY);
+    schedule(S.me && S.me.wolf ? 2500 : S.me && S.me.day ? 2500 : S.me && S.me.status==='playing' ? CONFIG.POLL_PLAYER_GAME : CONFIG.POLL_PLAYER_LOBBY);
   }
 }
 function applyRoom(room){
@@ -927,6 +928,7 @@ function dayPanel(d, m){
     <div class="disp" style="font-size:20px;color:var(--gold)">${t('Bỏ phiếu treo cổ','Lynch vote')} · ${t('Ngày','Day')} ${d.night}</div>
     <div class="small">${t('Người bị treo cần ít nhất','Lynched with at least')} <b>${d.need}</b> ${t('phiếu (quá bán','votes (more than half of')} ${d.alive} ${t('người được bỏ phiếu). Đã bỏ:','eligible voters). Voted:')} ${d.voted}/${d.alive}</div>
     ${d.success ? `<div><b style="color:var(--wolf)">${t('Đang đủ phiếu treo:','Enough votes to lynch:')} ${esc((d.targets.find(x=>x.id===d.leader)||{}).name||'')}</b></div>` : top ? `<div class="small muted">${t('Nhiều phiếu nhất:','Most votes:')} ${esc(top.name)} (${top.votes})</div>` : ''}
+    ${d.canVote ? `<div style="font-size:17px">${d.mine ? `${t('Bạn đã chọn:','Your vote:')} <b style="color:var(--gold)">${d.mine==='skip' ? t('Không treo ai','No lynch') : esc((d.targets.find(x=>x.id===d.mine)||{}).name||'')}</b> <span class="small muted">${t('(bấm tên khác để đổi)','(tap another name to change)')}</span>` : `<b style="color:var(--gold)">${t('Bạn chưa bỏ phiếu: chạm vào một tên bên dưới','You have not voted: tap a name below')}</b>`}</div>` : ''}
     ${d.canVote ? '' : `<div class="small muted">${d.banished ? t('Hôm nay bạn bị Phù Thủy Già đuổi khỏi làng: không nói, không bỏ phiếu.','The Old Hag banished you today: no talking, no voting.') : t('Bạn đã chết, chỉ được xem.','You are dead and can only watch.')}</div>`}
     ${d.lockSkip ? `<div class="small muted">${t('Thằng Ngốc phải chọn một người.','The Village Idiot must pick someone.')}</div>` : ''}${d.lockNames ? `<div class="small muted">${t('Người Yêu Hòa Bình chỉ chọn được Không treo ai.','The Pacifist can only choose No lynch.')}</div>` : ''}
     <div class="stack" style="gap:6px">${d.targets.map(x=>`<button class="${d.mine===x.id?'btn-gold':''}" style="display:flex;justify-content:space-between;gap:8px;text-align:left" data-dvote="${esc(x.id)}" ${!d.canVote||d.lockNames||x.id===m.id?'disabled':''}><span>${x.seat} · ${esc(x.name)}${x.by.length?`<span class="en" style="display:block">${esc(x.by.join(', '))}</span>`:''}</span><span>${x.votes||''}</span></button>`).join('')}
@@ -934,7 +936,7 @@ function dayPanel(d, m){
   </div>`;
 }
 function dayControl(r){
-  const d = r.day; const open = d && d.open && d.night===S.local.night; const tl = d && d.tally;
+  const d = r.day; const open = !!(d && d.open); const tl = d && d.tally;
   const leader = tl && r.players.find(p=>p.id===tl.leader);
   const hag = holders(r,['phu-thuy-gia']).length > 0;
   const alive = r.players.filter(p=>p.alive).sort((a,b)=>a.seat-b.seat);
@@ -948,7 +950,7 @@ function dayControl(r){
     <div class="small muted">${t('Người còn sống chọn tên; quá bán số người còn sống thì bị treo. Thị Trưởng tính 2 phiếu.','Living players pick a name; more than half of the living means lynched. The Mayor counts twice.')}</div>
     ${banPick}${banShow}
     ${open ? `<button class="btn-danger" data-act="dayClose">${t('Đóng bỏ phiếu','Close vote')}</button>` : `<button class="btn-gold" data-act="dayOpenBtn">${t('Mở bỏ phiếu','Open vote')}</button>`}
-    ${tl && d.night===S.local.night ? `<div class="small">${tl.success ? `<b style="color:var(--wolf)">${open?t('Đang đủ phiếu treo:','Enough votes:'):t('Bị treo cổ:','Lynched:')} ${esc(tl.leaderName)}</b> (${tl.top}/${tl.alive})` : `<b style="color:var(--gold)">${open?t('Chưa ai đủ phiếu','Nobody has enough'):t('Không ai bị treo','Nobody lynched')}</b>`} · ${t('cần','need')} ${tl.need} · ${t('đã bỏ','voted')} ${tl.voted}/${tl.alive}</div>
+    ${tl && (open || d.night===S.local.night) ? `<div class="small">${tl.success ? `<b style="color:var(--wolf)">${open?t('Đang đủ phiếu treo:','Enough votes:'):t('Bị treo cổ:','Lynched:')} ${esc(tl.leaderName)}</b> (${tl.top}/${tl.alive})` : `<b style="color:var(--gold)">${open?t('Chưa ai đủ phiếu','Nobody has enough'):t('Không ai bị treo','Nobody lynched')}</b>`} · ${t('cần','need')} ${tl.need} · ${t('đã bỏ','voted')} ${tl.voted}/${tl.alive}</div>
       <div class="small muted">${Object.entries(tl.counts).sort((a,b)=>b[1]-a[1]).map(([id,c])=>`${esc((r.players.find(p=>p.id===id)||{}).name||'?')}: ${c}`).join(' · ') || t('Chưa có phiếu','No votes yet')}${tl.skip?` · ${t('Không treo','No lynch')}: ${tl.skip}`:''}</div>
       ${!open && tl.success && leader && leader.alive ? `<button class="btn-danger" data-alive="${esc(leader.id)}" data-v="0">${t('Loại','Mark out')} ${esc(leader.name)}</button><div class="small muted">${t('Nhớ hỏi Thiếu Nữ / Hoàng Tử / Đại Gia trước khi loại.','Check the Martyr / Prince / Big Spender before marking out.')}</div>` : ''}` : ''}
   </div>`;
@@ -957,7 +959,7 @@ function chipPicker(list, sel, attr){
   return `<div class="row" style="flex-wrap:wrap;gap:6px">${list.map(p=>`<button class="${sel.includes(p.id)?'btn-danger':'btn-ghost'}" style="min-height:40px;padding:0 10px" ${attr}="${esc(p.id)}">${p.seat}·${esc(p.name)}</button>`).join('')}</div>`;
 }
 function wolfControl(r){
-  const w = r.wolf; const open = w && w.open && w.night===S.local.night; const tl = w && w.tally;
+  const w = r.wolf; const open = !!(w && w.open); const tl = w && w.tally;
   const pack = r.players.filter(p=>p.alive && isPack(r,p)).sort((a,b)=>a.seat-b.seat);
   S.wolfMute = (S.wolfMute||[]).filter(id=>pack.some(p=>p.id===id));
   const hint = [];
@@ -972,8 +974,39 @@ function wolfControl(r){
     ${open ? ((w.mute||[]).length ? `<div class="small muted">${t('Bị chặn đêm nay:','Blocked tonight:')} ${esc(w.mute.map(id=>(r.players.find(p=>p.id===id)||{}).name||'?').join(', '))}</div>` : '')
       : pack.length ? `<div class="small muted">${t('Sói bị Chủ Quán mời cà phê / Xe Ôm chở đêm nay: chạm tên để chặn (không được chọn, không tính vào tỉ lệ).','Wolves served coffee / taken by the Xe Ôm tonight: tap to block (cannot pick, not counted).')}</div>${chipPicker(pack, S.wolfMute, 'data-wmute')}` : ''}
     ${open ? `<button class="btn-danger" data-act="wolfClose">${t('Đóng lượt Sói','Close wolf turn')}</button>` : `<button class="btn-gold" data-act="wolfOpenBtn">${t('Mở lượt Sói','Open wolf turn')}</button>`}
-    ${tl && w.night===S.local.night ? `<div class="small">${tl.success ? `<b style="color:var(--ok)">✓ ${open?t('Đang thống nhất: cắn','Agreeing on'):t('Cắn thành công:','Bite succeeds:')} ${esc(tl.leaderName)}</b> (${tl.top}/${tl.pack})` : `<b style="color:var(--gold)">${open?t('Chưa đủ','Not enough yet'):t('Không thống nhất: đêm nay Sói không cắn được ai','No agreement: no bite tonight')}</b> · ${t('cần','need')} ${tl.need}/${tl.pack}`}</div>
+    ${tl && (open || w.night===S.local.night) ? `<div class="small">${tl.success ? `<b style="color:var(--ok)">✓ ${open?t('Đang thống nhất: cắn','Agreeing on'):t('Cắn thành công:','Bite succeeds:')} ${esc(tl.leaderName)}</b> (${tl.top}/${tl.pack})` : `<b style="color:var(--gold)">${open?t('Chưa đủ','Not enough yet'):t('Không thống nhất: đêm nay Sói không cắn được ai','No agreement: no bite tonight')}</b> · ${t('cần','need')} ${tl.need}/${tl.pack}`}</div>
       <div class="small muted">${Object.entries(tl.counts).sort((a,b)=>b[1]-a[1]).map(([id,c])=>`${esc(nameOf(id))}: ${c}`).join(' · ') || t('Chưa ai chọn','No votes yet')}</div>` : ''}
+  </div>`;
+}
+function voteBoard(r){
+  const d = r.day; if (!d || !d.tally) return '';
+  const tl = d.tally; const open = !!d.open;
+  const key = 'v'+d.night+'-'+(d.sid||'') ;
+  if (!open && S.boardHide===key) return '';
+  const pl = id => r.players.find(p=>p.id===id) || {};
+  const voters = r.players.filter(p=>p.alive && !(d.mute||[]).includes(p.id));
+  const rows = Object.entries(tl.counts).sort((a,b)=>b[1]-a[1]);
+  const max = Math.max(tl.need, ...rows.map(x=>x[1]), 1);
+  const notVoted = voters.filter(p=>!(d.votes||{})[p.id]).sort((a,b)=>a.seat-b.seat);
+  const leader = pl(tl.leader);
+  return `<div class="card stack" style="border:2px solid var(--gold);background:#2a2410">
+    <div class="row" style="justify-content:space-between;align-items:baseline">
+      <div class="disp" style="font-size:22px;color:var(--gold)">${open?t('ĐANG BỎ PHIẾU','VOTING NOW'):t('KẾT QUẢ BỎ PHIẾU','VOTE RESULT')} · ${t('Ngày','Day')} ${d.night}</div>
+      <div class="disp" style="font-size:22px">${tl.voted}/${tl.alive}</div>
+    </div>
+    <div style="font-size:17px">${t('Cần','Need')} <b style="font-size:22px">${tl.need}</b> ${t('phiếu để treo','votes to lynch')}</div>
+    ${tl.success ? `<div style="font-size:22px;font-weight:700;color:var(--wolf)">${open?t('Đang đủ phiếu treo: ','Enough to lynch: '):t('Bị treo cổ: ','Lynched: ')}${esc(leader.name||'')}</div>`
+      : `<div style="font-size:19px;font-weight:700;color:var(--gold)">${open?t('Chưa ai đủ phiếu','Nobody has enough yet'):t('Không ai bị treo','Nobody lynched')}</div>`}
+    <div class="stack" style="gap:8px">${rows.length ? rows.map(([id,c])=>`<div>
+        <div class="row" style="justify-content:space-between;font-size:18px"><span>${pl(id).seat||''} · ${esc(pl(id).name||'?')}</span><b style="font-size:22px">${c}</b></div>
+        <div style="height:12px;border-radius:6px;background:#0f0e0c;position:relative;overflow:hidden"><div style="position:absolute;inset:0 auto 0 0;width:${Math.round(c/max*100)}%;background:${c>=tl.need?'var(--wolf)':'var(--gold)'}"></div><div style="position:absolute;top:0;bottom:0;left:${Math.round(tl.need/max*100)}%;width:2px;background:#fff8"></div></div>
+      </div>`).join('') : `<div class="muted">${t('Chưa có phiếu','No votes yet')}</div>`}
+      ${tl.skip ? `<div class="row" style="justify-content:space-between;font-size:16px" class="muted"><span>${t('Không treo ai','No lynch')}</span><b>${tl.skip}</b></div>` : ''}
+    </div>
+    ${open && notVoted.length ? `<div class="small muted">${t('Chưa bỏ phiếu','Not voted')} (${notVoted.length}): ${notVoted.map(p=>p.seat+'·'+esc(p.name)).join(', ')}</div>` : ''}
+    ${open ? `<button class="btn-danger" style="min-height:56px;font-size:18px" data-act="dayClose">${t('Đóng bỏ phiếu','Close vote')}</button>`
+      : `${tl.success && leader.alive ? `<button class="btn-danger" style="min-height:56px;font-size:18px" data-alive="${esc(leader.id)}" data-v="0">${t('Loại','Mark out')} ${esc(leader.name)}</button><div class="small muted">${t('Nhớ hỏi Thiếu Nữ / Hoàng Tử / Đại Gia trước khi loại.','Check the Martyr / Prince / Big Spender first.')}</div>` : ''}
+         <button class="btn-ghost" data-hideboard="${esc(key)}">${t('Ẩn bảng này','Hide this')}</button>`}
   </div>`;
 }
 function viewAdmin(){
@@ -994,6 +1027,7 @@ function viewAdmin(){
       <div style="text-align:right"><div class="disp" style="font-size:22px">${r.players.length} ${t('người','players')}</div></div>
     </div>
     <div class="status" id="netstatus"></div>
+    ${voteBoard(r)}
     <div class="tabs" role="tablist">${tabs.map(([k,l])=>`<button role="tab" class="${S.tab===k?'on':''}" data-tab="${k}">${l}</button>`).join('')}</div>
     ${body}
   </div>`;
@@ -1179,6 +1213,7 @@ function bind(){
   el.querySelectorAll('[data-inc]').forEach(b=>b.onclick=()=>{ const k=b.dataset.inc; S.deck[k]=(S.deck[k]||0)+1; render(); });
   el.querySelectorAll('[data-dec]').forEach(b=>b.onclick=()=>{ const k=b.dataset.dec; S.deck[k]=Math.max(0,(S.deck[k]||0)-1); if(!S.deck[k]) delete S.deck[k]; render(); });
   el.querySelectorAll('[data-kick]').forEach(b=>b.onclick=async()=>{ const id=b.dataset.kick; if (S.confirmKick!==id){ S.confirmKick=id; render(); return; } S.confirmKick=null; await adminAct('kick',{playerId:id}); });
+  el.querySelectorAll('[data-hideboard]').forEach(b=>b.onclick=()=>{ S.boardHide=b.dataset.hideboard; render(); });
   el.querySelectorAll('[data-alive]').forEach(b=>b.onclick=()=>adminAct('setAlive',{playerId:b.dataset.alive, alive:b.dataset.v==='1'}));
   el.querySelectorAll('[data-flag]').forEach(i=>i.onchange=()=>{ const f = S.local.flags[i.dataset.flag] = S.local.flags[i.dataset.flag]||{}; f[i.dataset.k]=i.checked; markDirty(); render(); });
   el.querySelectorAll('[data-note]').forEach(i=>i.oninput=()=>{ const f = S.local.flags[i.dataset.note] = S.local.flags[i.dataset.note]||{}; f.note=i.value; markDirty(); });
@@ -1241,14 +1276,20 @@ const actions = {
 };
 async function daySend(target){
   const mine = (S.me.day && S.me.day.mine) || '';
+  if (S.me.day){ S.me.day.mine = target; render(); }   // sáng ngay, không chờ máy chủ
+  S.sending = (S.sending||0) + 1;
   const r = await api('dayVote', Object.assign({}, S.player, { target: target==='skip' ? '' : target }));
-  if (r.ok){ S.me = r.me; render(); } else { toast(errText(r.error)); schedule(0); }
+  S.sending--;
+  if (r.ok){ S.me = r.me; render(); } else { if (S.me.day) S.me.day.mine = mine; toast(errText(r.error)); render(); schedule(0); }
 }
 async function wolfSend(ch){
   const mine = (S.me.wolf && S.me.wolf.mine) || {};
   const body = Object.assign({}, S.player, { target: ch.target !== undefined ? (mine.t===ch.target ? '' : ch.target) : (mine.t||''), msg: ch.msg !== undefined ? (mine.m===ch.msg ? '' : ch.msg) : (mine.m||'') });
+  if (S.me.wolf){ S.me.wolf.mine = { t: body.target, m: body.msg }; render(); }
+  S.sending = (S.sending||0) + 1;
   const r = await api('wolfVote', body);
-  if (r.ok){ S.me = r.me; render(); } else { toast(errText(r.error)); schedule(0); }
+  S.sending--;
+  if (r.ok){ S.me = r.me; render(); } else { if (S.me.wolf) S.me.wolf.mine = mine; toast(errText(r.error)); render(); schedule(0); }
 }
 async function doJoin(pin, name){
   S.busy=true; S.joinErr=''; render(); $('#jpin').value=pin; $('#jname').value=name;
